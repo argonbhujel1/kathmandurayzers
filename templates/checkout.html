@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Checkout | Kathmandu Rayzrs FC{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>Checkout</h1></div></div>
+<section class="section"><div class="container">
+  <form method="POST" enctype="multipart/form-data" class="grid-2" style="align-items:start;gap:28px;">
+    <div>
+      <h3 style="color:var(--text);margin-bottom:16px;">Customer Details</h3>
+      <div class="form-group"><label>Full Name *</label>
+        <input type="text" name="name" class="form-control" required autocomplete="name">
+      </div>
+      <div class="form-group"><label>Phone *</label>
+        <input type="tel" name="phone" class="form-control" required autocomplete="tel">
+      </div>
+      <div class="form-group"><label>Email</label>
+        <input type="email" name="email" class="form-control" autocomplete="email">
+      </div>
+      <div class="form-group"><label>Address *</label>
+        <textarea name="address" class="form-control" rows="3" required></textarea>
+      </div>
+      <div class="form-group"><label>City</label>
+        <input type="text" name="city" class="form-control">
+      </div>
+      <div class="form-group"><label>Notes</label>
+        <textarea name="notes" class="form-control" rows="2" placeholder="Landmark, delivery notes…"></textarea>
+      </div>
+
+      <h3 style="color:var(--text);margin:28px 0 16px;">Payment Method *</h3>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;">
+          <input type="radio" name="payment_method" value="Cash on Delivery" checked id="payCOD"> Cash on Delivery
+        </label>
+        {% if qr_esewa %}
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;">
+          <input type="radio" name="payment_method" value="eSewa" id="payEsewa"> eSewa (QR)
+        </label>
+        {% endif %}
+        {% if qr_khalti %}
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;">
+          <input type="radio" name="payment_method" value="Khalti" id="payKhalti"> Khalti (QR)
+        </label>
+        {% endif %}
+        {% if qr_bank %}
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;">
+          <input type="radio" name="payment_method" value="Bank Transfer" id="payBank"> Bank Transfer (QR)
+        </label>
+        {% endif %}
+      </div>
+
+      <div id="qrPanel" style="display:none;" class="card" style="padding:16px;margin-top:12px;">
+        <p style="font-weight:700;margin-bottom:10px;">Scan QR &amp; pay</p>
+        <p class="text-muted" style="font-size:0.85rem;margin-bottom:12px;">Pay the total amount, then upload a screenshot of the payment confirmation.</p>
+        <div style="text-align:center;margin-bottom:14px;">
+          <img id="qrImage" src="" alt="Payment QR" style="max-width:220px;width:100%;background:#fff;padding:10px;border-radius:12px;">
+        </div>
+        <div class="form-group">
+          <label>Payment reference / transaction ID</label>
+          <input type="text" name="payment_reference" class="form-control" placeholder="Optional transaction ID">
+        </div>
+        <div class="form-group">
+          <label>Upload payment screenshot *</label>
+          <input type="file" name="payment_proof" id="paymentProof" class="form-control" accept="image/jpeg,image/png,image/webp">
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:24px;">
+        <h3 style="color:var(--text);margin-bottom:14px;">Order Summary</h3>
+        {% for item in items %}
+        <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:0.9rem;">
+          <span>
+            {{ item.product.name if item.product else 'Item' }} × {{ item.quantity }}
+            {% if item.is_custom %}
+            <br><small class="text-muted">Custom: {{ item.custom_name }} #{{ item.custom_number }}{% if item.size %} · {{ item.size }}{% endif %}</small>
+            {% endif %}
+          </span>
+          <span>Rs. {{ "{:,.0f}".format(item.product.price * item.quantity) if item.product else 0 }}</span>
+        </div>
+        {% endfor %}
+        <hr style="border-color:var(--glass-border);margin:14px 0;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="text-muted">Subtotal</span><span>Rs. {{ "{:,.0f}".format(subtotal) }}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="text-muted">Delivery</span><span>{% if delivery == 0 %}FREE{% else %}Rs. {{ "{:,.0f}".format(delivery) }}{% endif %}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;"><span>Total</span><span style="color:var(--neon);">Rs. {{ "{:,.0f}".format(total) }}</span></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px;">Place Order</button>
+        <a href="{{ url_for('shop.cart') }}" class="btn btn-outline" style="width:100%;margin-top:10px;text-align:center;">Back to Cart</a>
+      </div>
+    </div>
+  </form>
+</div></section>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  var qrs = {
+    'eSewa': {{ (qr_esewa|media_url)|tojson if qr_esewa else 'null' }},
+    'Khalti': {{ (qr_khalti|media_url)|tojson if qr_khalti else 'null' }},
+    'Bank Transfer': {{ (qr_bank|media_url)|tojson if qr_bank else 'null' }}
+  };
+  var panel = document.getElementById('qrPanel');
+  var img = document.getElementById('qrImage');
+  var proof = document.getElementById('paymentProof');
+  function sync(){
+    var m = (document.querySelector('input[name="payment_method"]:checked') || {}).value || 'Cash on Delivery';
+    var url = qrs[m];
+    if (url) {
+      panel.style.display = 'block';
+      img.src = url;
+      if (proof) proof.required = true;
+    } else {
+      panel.style.display = 'none';
+      if (proof) { proof.required = false; proof.value = ''; }
+    }
+  }
+  document.querySelectorAll('input[name="payment_method"]').forEach(function(r){
+    r.addEventListener('change', sync);
+  });
+  sync();
+})();
+</script>
+{% endblock %}

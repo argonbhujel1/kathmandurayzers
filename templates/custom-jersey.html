@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Make Your Own Jersey | Kathmandu Rayzrs FC{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Make Your Own Kathmandu Rayzrs FC Jersey</h1>
+    <p>Choose kit, size, name and number — add to cart</p>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div class="jersey-builder" style="max-width:560px;margin:0 auto;">
+
+      </div>
+
+      <div>
+        <form method="POST" class="card" style="padding:28px;">
+          <div class="form-group">
+            <label>Jersey Type</label>
+            <select name="jersey_type" class="form-control" id="kitSelect">
+              <option value="Home">Home</option>
+              <option value="Away">Away</option>
+              <option value="Third">Third</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Size</label>
+            <select name="size" class="form-control">
+              <option>S</option>
+              <option selected>M</option>
+              <option>L</option>
+              <option>XL</option>
+              <option>XXL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Name on jersey (max 12)</label>
+            <input type="text" name="player_name" class="form-control" maxlength="12"
+                   placeholder="YOUR NAME" id="nameInput" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Number (0–99)</label>
+            <input type="text" name="jersey_number" class="form-control" maxlength="2"
+                   placeholder="10" id="numInput" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" name="quantity" value="1" min="1" max="5" class="form-control" style="max-width:100px;">
+          </div>
+          <p style="font-size:1.3rem;font-weight:700;color:var(--neon);margin:16px 0;">
+            Rs. {{ "{:,.0f}".format(base_price) }}
+            <small style="font-size:0.8rem;color:var(--text-muted);">per jersey</small>
+          </p>
+          <button type="submit" class="btn btn-primary">Add Custom Jersey to Cart</button>
+          <a href="{{ url_for('shop.shop') }}" class="btn btn-outline" style="margin-left:8px;">Back to Store</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var nameIn = document.getElementById('nameInput');
+  var numIn = document.getElementById('numInput');
+  if (nameIn) {
+    nameIn.addEventListener('input', function(){
+      this.value = (this.value || '').toUpperCase();
+    });
+  }
+  if (numIn) {
+    numIn.addEventListener('input', function(){
+      this.value = (this.value || '').replace(/\D/g,'').slice(0,2);
+    });
+  }
+})();
+</script>
+{% endblock %}

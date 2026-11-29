@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Kathmandu Rayzrs FC | Official Football Club{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Official website of Kathmandu Rayzrs FC – The Pride of Kathmandu. Your City. Your Pride. Fixtures, news, shop, membership and more.{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Kathmandu Rayzrs FC | Official Football Club{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}The Pride of Kathmandu. Your City. Your Pride.{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{ request.url }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% if club_logo %}
+  <link rel="icon" type="image/png" href="{{ club_logo|media_url }}">
+  <link rel="apple-touch-icon" href="{{ club_logo|media_url }}">
+  {% endif %}
+  <script>document.documentElement.setAttribute("data-theme","light");try{localStorage.removeItem("rayzrs-theme");}catch(e){}</script>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if request.endpoint == 'main.index' %}page-home{% endif %}">
+  <!-- Preloader: first visit only -->
+  <div id="sitePreloader" class="site-preloader" aria-hidden="true" style="display:none;" {% if loading_bg %}data-bg="{{ loading_bg|media_url }}"{% endif %}>
+    <div class="gate gate-left"></div>
+    <div class="gate gate-right"></div>
+    <div class="preloader-bg-img" id="preloaderBgImg"></div>
+    <div class="preloader-inner">
+      <div class="elephant-march">
+        {% if club_logo %}
+        <img src="{{ club_logo|media_url }}" alt="Kathmandu Rayzrs FC" class="preload-logo">
+        {% else %}
+        <span class="elephant"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Rayzrs" style="width:80px;height:80px;"></span>
+        {% endif %}
+      </div>
+      <p class="pre-line-1" id="preLine1">THE YODDHAS ARE RISING</p>
+      <p class="pre-line-2" id="preLine2">AAYO RAYZRS</p>
+      {% if session.get('member_name') %}
+      <p class="pre-line-member" id="preMember" data-name="{{ session.get('member_name') }}">WELCOME · {{ session.get('member_name')|upper }}</p>
+      {% endif %}
+      <div class="pre-bar"><div class="pre-bar-fill"></div></div>
+    </div>
+  </div>
+  <!-- Sticky Navigation -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('main.index') }}" class="logo">
+        {% if club_logo %}
+        <img src="{{ club_logo|media_url }}" alt="Kathmandu Rayzrs FC" class="logo-img">
+        {% else %}
+        <div class="logo-mark"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Rayzrs"></div>
+        {% endif %}
+        <span class="logo-text">KATHMANDU RAYZRS FC</span>
+      </a>
+      <button class="mobile-toggle" id="navToggle" aria-label="Menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('main.club') }}">Club</a>
+        <a href="{{ url_for('main.leadership') }}">Leadership</a>
+        <a href="{{ url_for('main.squad') }}">Our Squad</a>
+        <a href="{{ url_for('main.matches') }}">Matches</a>
+        <a href="{{ url_for('main.news') }}">News</a>
+        <a href="{{ url_for('main.gallery') }}">Gallery</a>
+        <a href="{{ url_for('shop.shop') }}">Shop</a>
+        {% if not session.get('membership_number') %}<a href="{{ url_for('main.membership') }}">Membership</a>{% endif %}
+        <a href="{{ url_for('main.fans_frame') }}">Fans Frame</a>
+        <a href="{{ url_for('main.contact') }}">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="{{ url_for('shop.cart') }}" class="btn btn-ghost cart-badge" title="Cart">
+          🛒
+          {% if cart_count > 0 %}<span class="count">{{ cart_count }}</span>{% endif %}
+        </a>
+        {% if session.get('membership_number') %}
+        <a href="{{ url_for('main.membership_card', number=session.get('membership_number')) }}" class="btn btn-outline" style="padding:8px 14px;font-size:0.8rem;">My Membership</a>
+        {% else %}
+        <a href="{{ url_for('main.membership') }}" class="btn btn-primary" style="padding:8px 14px;font-size:0.8rem;">Join Now</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- UUCC tech partner only on homepage (overridden in index.html) -->
+  {% block tech_partner %}{% endblock %}
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{{ url_for('main.index') }}" class="logo" style="margin-bottom:14px;">
+            {% if club_logo %}<img src="{{ club_logo|media_url }}" alt="" class="logo-img" style="width:36px;height:36px;">{% else %}<div class="logo-mark"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Rayzrs"></div>{% endif %}
+            <span>KATHMANDU RAYZRS FC</span>
+          </a>
+          <p class="text-muted" style="font-size:0.85rem;max-width:260px;">
+            The Pride of Kathmandu. Your City. Your Pride.<br>
+            The Yoddhas.
+          </p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="{{ url_for('main.club') }}">Club</a>
+          <a href="{{ url_for('main.matches') }}">Matches</a>
+          <a href="{{ url_for('main.news') }}">News</a>
+          <a href="{{ url_for('shop.shop') }}">Shop</a>
+          {% if not session.get('membership_number') %}<a href="{{ url_for('main.membership') }}">Membership</a>{% endif %}
+        <a href="{{ url_for('main.fans_frame') }}">Fans Frame</a>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <a href="{{ url_for('main.contact') }}">Contact</a>
+          <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
+          <a href="{{ url_for('main.terms') }}">Terms &amp; Conditions</a>
+          <a href="{{ url_for('main.shipping') }}">Shipping Policy</a>
+          <a href="{{ url_for('main.returns') }}">Return Policy</a>
+          <a href="#">Return Policy</a>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <a href="#">Facebook</a>
+          <a href="#">Instagram</a>
+          <a href="#">X / Twitter</a>
+          <a href="#">YouTube</a>
+          <p class="text-muted" style="font-size:0.8rem;margin-top:12px;">
+            [Official social links coming soon]
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ 2026 }} Kathmandu Rayzrs FC. All rights reserved.</span>
+        <span class="footer-credit">
+          Website designed &amp; developed by
+          <a href="https://uucc.org.np/" target="_blank" rel="noopener">UUCC UNIVERSAL UTILITY & COMPUTING COMPANY</a>
+          — WEB &amp; TECHNOLOGY PARTNER
+        </span>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Mobile bottom navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">
+      <span class="mbn-icon">🏠</span><span class="mbn-label">Home</span>
+    </a>
+    <a href="{{ url_for('main.matches') }}" class="{% if request.endpoint in ['main.matches','main.match'] %}active{% endif %}">
+      <span class="mbn-icon">⚽</span><span class="mbn-label">Matches</span>
+    </a>
+    <a href="{{ url_for('main.squad') }}" class="{% if request.endpoint in ['main.squad','main.player'] %}active{% endif %}">
+      <span class="mbn-icon">👥</span><span class="mbn-label">Squad</span>
+    </a>
+    <a href="{{ url_for('shop.shop') }}" class="{% if request.endpoint and request.endpoint.startswith('shop') %}active{% endif %}">
+      <span class="mbn-icon">🛒</span><span class="mbn-label">Shop</span>
+    </a>
+    <a href="{{ url_for('main.news') }}" class="{% if request.endpoint in ['main.news','main.news_detail'] %}active{% endif %}">
+      <span class="mbn-icon">📰</span><span class="mbn-label">News</span>
+    </a>
+  </nav>
+
+  <!-- AI Fan Chatbot -->
+  <button class="chatbot-toggle" id="chatToggle" title="Rayzri AI">
+    {% if club_logo %}<img src="{{ club_logo|media_url }}" alt="Rayzri" class="chat-logo-btn">{% else %}💬{% endif %}
+  </button>
+  <div class="chatbot-panel" id="chatPanel">
+    <div class="chat-header">
+      {% if club_logo %}<img src="{{ club_logo|media_url }}" alt="" class="chat-avatar-img">{% else %}<div class="avatar">Rayzri</div>{% endif %}
+      <div>
+        <h4>RAYZRI · AI</h4>
+        <small>Official fan assistant · Aayo Rayzrs</small>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">Namaste! I am <strong>Rayzri AI</strong> — Kathmandu Rayzrs FC official AI assistant. Ask about matches, squad, shop or membership. Aayo Rayzrs!</div>
+    </div>
+    <div class="chat-quick" id="chatQuick">
+      <button data-msg="Next Match">NEXT MATCH</button>
+      <button data-msg="Fixtures">FIXTURES</button>
+      <button data-msg="Results">RESULTS</button>
+      <button data-msg="Shop">SHOP</button>
+      <button data-msg="Membership">MEMBERSHIP</button>
+      <button data-msg="Contact">CONTACT</button>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off">
+      <button id="chatSend">Send</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+<script>
+(function(){
+  var pre = document.getElementById('sitePreloader');
+  if (!pre) return;
+  // Member: always show welcome once after join
+  var memberEl = document.getElementById('preMember');
+  var forceWelcome = false;
+  try {
+    if (memberEl && sessionStorage.getItem('rayzrs_member_welcome') !== '1') {
+      forceWelcome = true;
+    }
+    if (!forceWelcome && sessionStorage.getItem('rayzrs_loaded') === '1') {
+      pre.remove();
+      return;
+    }
+  } catch(e) {}
+  pre.style.display = 'flex';
+  if (memberEl) {
+    var n = memberEl.getAttribute('data-name') || '';
+    var l1 = document.getElementById('preLine1');
+    var l2 = document.getElementById('preLine2');
+    if (l1) l1.textContent = 'WELCOME · ' + (n ? n.toUpperCase() : 'MEMBER');
+    if (l2) l2.textContent = 'AAYO RAYZRS';
+    try { sessionStorage.setItem('rayzrs_member_welcome', '1'); } catch(e) {}
+  }
+  // Show uploaded loading image fully (any ratio)
+  var bg = pre.getAttribute('data-bg');
+  var bgEl = document.getElementById('preloaderBgImg');
+  if (bg && bgEl) {
+    bgEl.style.backgroundImage = 'url(' + bg + ')';
+    bgEl.classList.add('has-img');
+  }
+  var done = false;
+  function hide(){
+    if (done) return; done = true;
+    try { sessionStorage.setItem('rayzrs_loaded', '1'); } catch(e) {}
+    pre.classList.add('gates-open');
+    setTimeout(function(){ pre.classList.add('hide'); }, 900);
+    setTimeout(function(){ if (pre.parentNode) pre.remove(); }, 1600);
+  }
+  var t0 = Date.now();
+  function tryHide(){
+    var wait = Math.max(0, 2500 - (Date.now() - t0));
+    setTimeout(hide, wait);
+  }
+  if (document.readyState === 'complete') tryHide();
+  else window.addEventListener('load', tryHide);
+  setTimeout(hide, 6000);
+})();
+</script>
+
+
+
+</body>
+</html>
