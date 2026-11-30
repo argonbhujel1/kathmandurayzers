@@ -118,36 +118,47 @@ def seed_all(app):
 
         # Double round-robin fixtures for Rayzrs (home + away vs each opponent)
         # Placeholder dates — admin edits match day/time
-        if Match.query.count() == 0:
+        # Force estimated NFL fixtures once (admin can still edit)
+        flag_fx = SiteSetting.query.filter_by(key='nfl_fixtures_v2').first()
+        if not flag_fx or flag_fx.value != '1':
+            Match.query.delete()
+            db.session.flush()
             opponents = [t for t in nfl_team_names if t != 'Kathmandu Rayzrs FC']
-            base = datetime(2026, 3, 1, 15, 0)  # placeholder kickoff
+            # Estimated schedule: Saturdays 15:00 home, Wednesdays 17:45 away alternating
+            start = datetime(2026, 3, 7, 15, 0)  # first estimated home kickoff
             i = 0
             for opp in opponents:
-                # Home
+                home_dt = start + timedelta(days=i * 14)
+                away_dt = start + timedelta(days=i * 14 + 7)
+                away_dt = away_dt.replace(hour=17, minute=45)
                 db.session.add(Match(
                     opponent=opp,
-                    match_date=base + timedelta(days=i * 7),
+                    match_date=home_dt,
                     is_home=True,
                     status='upcoming',
                     competition='Nepal Football League',
                     venue='Dasharath Rangasala, Kathmandu',
+                    match_report='Estimated kickoff — subject to official schedule',
                     is_published=True,
                     is_demo=False,
                 ))
-                i += 1
-                # Away
                 db.session.add(Match(
                     opponent=opp,
-                    match_date=base + timedelta(days=i * 7),
+                    match_date=away_dt,
                     is_home=False,
                     status='upcoming',
                     competition='Nepal Football League',
-                    venue='TBC',
+                    venue='TBC (Away)',
+                    match_report='Estimated kickoff — subject to official schedule',
                     is_published=True,
                     is_demo=False,
                 ))
                 i += 1
-            print('NFL double RR fixtures seeded (18 matches — edit dates in Admin)')
+            if flag_fx:
+                flag_fx.value = '1'
+            else:
+                db.session.add(SiteSetting(key='nfl_fixtures_v2', value='1'))
+            print('NFL estimated fixtures seeded (18 matches with date/time)')
 
         # --- Club history (accurate verified facts only) ---
         # Matches seeded only via admin or future official data. No fabricated results.
@@ -321,56 +332,54 @@ Together we are stronger. One Club. One Pride.'''),
                     plan.free_tickets = tickets
 
 
-        # Players: never auto-unpublish admin-added players
-
-        # --- Official public NSL squad (name/number/position from public sources) ---
-        if Player.query.count() == 0:  # only seed once when empty — never touch admin players
-            nsl_players = [
-                # GK
-                dict(name='Nemanja Lemajic', number=1, position='Goalkeeper (GK)', nationality='Montenegro', order=1),
-                dict(name='Anjal Shrestha', number=25, position='Goalkeeper (GK)', nationality='Nepal', order=2),
-                dict(name='Rubin Bogati', number=None, position='Goalkeeper (GK)', nationality='Nepal', order=3),
-                # DF
-                dict(name='Chhiring Lama', number=4, position='Centre Back (CB)', nationality='Nepal', order=10),
-                dict(name='Ashish Gurung', number=5, position='Centre Back (CB)', nationality='Nepal', order=11),
-                dict(name='Azamat Abdullaev', number=6, position='Centre Back (CB)', nationality='Uzbekistan', order=12),
-                dict(name='Srijan Dani', number=16, position='Defender', nationality='Nepal', order=13),
-                dict(name='Roshan Pahari', number=23, position='Defender', nationality='Nepal', order=14),
-                dict(name='Dipesh Dhimal', number=34, position='Defender', nationality='Nepal', order=15),
-                dict(name='Dipendra BK', number=21, position='Defender', nationality='Nepal', order=16),
-                # MF
-                dict(name='Laken Limbu', number=10, position='Central Midfielder (CM)', nationality='Nepal', order=20, career='Team Captain · Nepal national team'),
-                dict(name='Lazar Arsic', number=11, position='Attacking Midfielder (AM)', nationality='Serbia', order=21),
-                dict(name='Abinash Syangtan', number=8, position='Central Midfielder (CM)', nationality='Nepal', order=22),
-                dict(name='Mukhammad Isaev', number=77, position='Attacking Midfielder (AM)', nationality='Uzbekistan', order=23),
-                dict(name='Aron Thapa', number=80, position='Midfielder', nationality='Nepal', order=24),
-                dict(name='John Bista', number=13, position='Midfielder', nationality='Nepal', order=25),
-                dict(name='Saurav Limbu', number=19, position='Left Winger (WG)', nationality='Nepal', order=26),
-                dict(name='Ritik Kumar Khadka', number=17, position='Midfielder', nationality='Nepal', order=27),
-                dict(name='Shyamu Murmu', number=18, position='Midfielder', nationality='Nepal', order=28),
-                # FW
-                dict(name='Alhaji Gero', number=9, position='Striker (ST)', nationality='Nigeria', order=30),
-                dict(name='Aryan Rai', number=7, position='Forward (FW)', nationality='Nepal', order=31),
-                dict(name='Prabin Khulal Basnet', number=14, position='Winger (WG)', nationality='Nepal', order=32),
-                dict(name='Ujwal Rai', number=37, position='Forward (FW)', nationality='Nepal', order=33),
-            ]
-            for i, pl in enumerate(nsl_players):
-                if not Player.query.filter_by(name=pl['name']).first():
-                    db.session.add(Player(
-                        name=pl['name'],
-                        number=pl.get('number'),
-                        position=pl.get('position'),
-                        nationality=pl.get('nationality', 'Nepal'),
-                        career=pl.get('career', 'NSL squad (public roster)'),
-                        is_published=True,
-                        order=pl.get('order', i),
-                    ))
-            print('NSL season players seeded (published)')
-
-        # No archive player seed — admin adds real squad only
-
-
-
+        # --- NSL 2025 squad (Wikipedia as of 3 Apr 2025) — force refresh once ---
+        nsl_2025_squad = [
+            # GK
+            dict(name='Cheikh Gueye', number=16, position='Goalkeeper (GK)', nationality='Senegal', order=1),
+            dict(name='Mausam Lungeli Magar', number=21, position='Goalkeeper (GK)', nationality='Nepal', order=2),
+            dict(name='Abhishek Baral', number=27, position='Goalkeeper (GK)', nationality='Nepal', order=3),
+            # DF
+            dict(name='Bakary Mane', number=3, position='Defender (DF)', nationality='Senegal', order=10),
+            dict(name='Alizhon Alizhonov', number=4, position='Centre Back (CB)', nationality='Uzbekistan', order=11),
+            dict(name='Kuldip Karki', number=5, position='Defender (DF)', nationality='Nepal', order=12, career='Team Captain · NSL 2025'),
+            dict(name='Puskar Khadka', number=6, position='Defender (DF)', nationality='Nepal', order=13),
+            dict(name='Kamal Shrestha', number=13, position='Defender (DF)', nationality='Nepal', order=14),
+            dict(name='Sandesh Khatri', number=14, position='Defender (DF)', nationality='Nepal', order=15),
+            dict(name='Diwakar Chaudhary', number=23, position='Centre Back (CB)', nationality='Nepal', order=16),
+            dict(name='Anjal Maharjan', number=26, position='Defender (DF)', nationality='Nepal', order=17),
+            dict(name='Bharat Chaudhary', number=33, position='Defender (DF)', nationality='Nepal', order=18),
+            # MF
+            dict(name='Dipesh Gurung', number=8, position='Central Midfielder (CM)', nationality='Nepal', order=20),
+            dict(name='Pemba Dorje Lama', number=12, position='Midfielder (MF)', nationality='Nepal', order=21),
+            dict(name='Dinesh Henjan', number=15, position='Midfielder / Winger', nationality='Nepal', order=22),
+            dict(name='Vincent Koziello', number=20, position='Central Midfielder (CM)', nationality='France', order=23),
+            dict(name='Rohan Karki', number=32, position='Midfielder (MF)', nationality='Nepal', order=24, career='Marquee player · NSL 2025'),
+            # FW
+            dict(name='Gillespye Jung Karki', number=7, position='Forward (FW)', nationality='Nepal', order=30),
+            dict(name='Ashish Chapagain', number=9, position='Forward (FW)', nationality='Nepal', order=31),
+            dict(name='Previous Sunuwar', number=10, position='Forward (FW)', nationality='Nepal', order=32),
+            dict(name='Amadou Macky Diop', number=11, position='Forward (FW)', nationality='Senegal', order=33),
+            dict(name='Mohamed Buya Turay', number=77, position='Striker (ST)', nationality='Sierra Leone', order=34),
+        ]
+        flag_pl = SiteSetting.query.filter_by(key='squad_nsl_2025').first()
+        if not flag_pl or flag_pl.value != '1':
+            Player.query.delete()
+            db.session.flush()
+            for i, pl in enumerate(nsl_2025_squad):
+                db.session.add(Player(
+                    name=pl['name'],
+                    number=pl.get('number'),
+                    position=pl.get('position'),
+                    nationality=pl.get('nationality', 'Nepal'),
+                    career=pl.get('career', 'NSL 2025 squad'),
+                    is_published=True,
+                    order=pl.get('order', i),
+                ))
+            if flag_pl:
+                flag_pl.value = '1'
+            else:
+                db.session.add(SiteSetting(key='squad_nsl_2025', value='1'))
+            print('NSL 2025 squad loaded (%d players)' % len(nsl_2025_squad))
 
         # Top performers — permanently disabled (no seed)
         try:

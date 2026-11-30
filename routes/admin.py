@@ -1025,6 +1025,31 @@ def auction_settings_save():
     flash('Auction settings saved.', 'success')
     return redirect(url_for('admin.auction_admin'))
 
+
+def _sync_bought_to_squad(entry):
+    """When auction status is bought, auto-add/update player on squad."""
+    if not entry or (entry.status or '').lower() != 'bought':
+        return
+    name = (entry.player_name or '').strip()
+    if not name:
+        return
+    from models import Player
+    pl = Player.query.filter(Player.name.ilike(name)).first()
+    if not pl:
+        pl = Player(name=name, is_published=True, order=500)
+        db.session.add(pl)
+    if entry.position:
+        pl.position = entry.position
+    if entry.nationality:
+        pl.nationality = entry.nationality
+    if entry.photo and not pl.photo:
+        pl.photo = entry.photo
+    career_bits = ['Auction signing']
+    if entry.bid_amount:
+        career_bits.append(entry.bid_amount)
+    pl.career = (pl.career + ' · ' if pl.career else '') + ' · '.join(career_bits) if not pl.career or 'Auction' not in (pl.career or '') else pl.career
+    pl.is_published = True
+
 @admin_bp.route('/auction/entry/new', methods=['GET', 'POST'])
 @admin_bp.route('/auction/entry/<int:id>/edit', methods=['GET', 'POST'])
 @admin_required
@@ -1045,8 +1070,10 @@ def auction_entry_edit(id=None):
         path = resolve_image_input('photo', 'photo_url', request.form, request.files, 'auction')
         if path:
             item.photo = path
+        db.session.flush()
+        _sync_bought_to_squad(item)
         db.session.commit()
-        flash('Auction entry saved.', 'success')
+        flash('Auction entry saved.' + (' Player added to squad.' if item.status == 'bought' else ''), 'success')
         return redirect(url_for('admin.auction_admin'))
     return render_template('admin/auction_entry_form.html', item=item)
 
