@@ -62,28 +62,71 @@ def seed_all(app):
 
         # Matches: no auto-seeded results (NFL double round-robin managed in Admin)
 
-        # Nepal Football League table — seed only when empty (double RR structure)
-        if LeagueStanding.query.count() == 0:
-            nfl_teams = [
-                (1, 'Kathmandu Rayzrs FC', True),
-                (2, 'Lalitpur City FC', False),
-                (3, 'Pokhara Thunders', False),
-                (4, 'Dhangadhi FC', False),
-                (5, 'FC Chitwan', False),
-                (6, 'Butwal Lumbini FC', False),
-                (7, 'Jhapa FC', False),
-            ]
-            for pos, team, is_home in nfl_teams:
-                db.session.add(LeagueStanding(
-                    team_name=team,
-                    season='NFL 2025/26',
-                    position=pos,
-                    played=0, won=0, drawn=0, lost=0,
-                    goals_for=0, goals_against=0, points=0,
-                    is_home=is_home,
+        # Nepal Football League — seed teams ONLY when empty (never re-add after admin delete)
+        nfl_team_names = [
+            'Kathmandu Rayzrs FC',
+            'Lalitpur City FC',
+            'Dhangadhi FC',
+            'FC Chitwan',
+            'Pokhara Thunders',
+            'Jhapa FC',
+            'Butwal Lumbini FC',
+            'Dharan Bulls FC',
+            'Birgunj All Stars FC',
+            'Karnali Surkhet FC',
+        ]
+        flag = SiteSetting.query.filter_by(key='nfl_teams_seeded').first()
+        if not flag or flag.value != '10':
+            for pos, team in enumerate(nfl_team_names, start=1):
+                row = LeagueStanding.query.filter_by(team_name=team, season='NFL 2025/26').first()
+                if not row:
+                    db.session.add(LeagueStanding(
+                        team_name=team,
+                        season='NFL 2025/26',
+                        position=pos,
+                        played=0, won=0, drawn=0, lost=0,
+                        goals_for=0, goals_against=0, points=0,
+                        is_home=(team == 'Kathmandu Rayzrs FC'),
+                        is_published=True,
+                    ))
+            if flag:
+                flag.value = '10'
+            else:
+                db.session.add(SiteSetting(key='nfl_teams_seeded', value='10'))
+            print('NFL table ensured 10 teams (one-time)')
+
+        # Double round-robin fixtures for Rayzrs (home + away vs each opponent)
+        # Placeholder dates — admin edits match day/time
+        if Match.query.count() == 0:
+            opponents = [t for t in nfl_team_names if t != 'Kathmandu Rayzrs FC']
+            base = datetime(2026, 3, 1, 15, 0)  # placeholder kickoff
+            i = 0
+            for opp in opponents:
+                # Home
+                db.session.add(Match(
+                    opponent=opp,
+                    match_date=base + timedelta(days=i * 7),
+                    is_home=True,
+                    status='upcoming',
+                    competition='Nepal Football League',
+                    venue='Dasharath Rangasala, Kathmandu',
                     is_published=True,
+                    is_demo=False,
                 ))
-            print('NFL league table seeded (0 matches — double round-robin via Admin)')
+                i += 1
+                # Away
+                db.session.add(Match(
+                    opponent=opp,
+                    match_date=base + timedelta(days=i * 7),
+                    is_home=False,
+                    status='upcoming',
+                    competition='Nepal Football League',
+                    venue='TBC',
+                    is_published=True,
+                    is_demo=False,
+                ))
+                i += 1
+            print('NFL double RR fixtures seeded (18 matches — edit dates in Admin)')
 
         # --- Club history (accurate verified facts only) ---
         # Matches seeded only via admin or future official data. No fabricated results.
@@ -169,10 +212,8 @@ Together we are stronger. One Club. One Pride.'''),
         # Demo Products
         if Product.query.count() == 0:
             products_data = [
-                ('Home Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Home Jersey Set. Includes jersey. Premium quality.', True),
-                ('Away Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Away Jersey Set. Includes jersey. Premium quality.', True),
-                ('GK Home Jersey Set', 'Jerseys', 4299, 'Official Goalkeeper Home Jersey Set. Specialist GK cut with club crest.', True),
-                ('GK Away Jersey Set', 'Jerseys', 4299, 'Official Goalkeeper Away Jersey Set. Specialist GK cut with club crest.', True),
+                ('Home Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Home Jersey Set. Premium quality match kit.', True),
+                ('Away Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Away Jersey Set. Premium quality match kit.', True),
             ]
             for name, cat_name, price, desc, featured in products_data:
                 cat = ProductCategory.query.filter_by(name=cat_name).first()
@@ -240,7 +281,6 @@ Together we are stronger. One Club. One Pride.'''),
         try:
             allowed = {
                 'Home Jersey Set', 'Away Jersey Set',
-                'GK Home Jersey Set', 'GK Away Jersey Set',
             }
             for p in Product.query.all():
                 if p.name not in allowed:
@@ -301,10 +341,10 @@ Together we are stronger. One Club. One Pride.'''),
                         position=pl.get('position'),
                         nationality=pl.get('nationality', 'Nepal'),
                         career=pl.get('career', 'NSL squad (public roster)'),
-                        is_published=False,
+                        is_published=True,
                         order=pl.get('order', i),
                     ))
-            print('NSL players seeded')
+            print('NSL season players seeded (published)')
 
         # No archive player seed — admin adds real squad only
 

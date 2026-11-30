@@ -2731,3 +2731,27 @@ html .footer {
   .section { padding: 40px 0; }
   .lt-wrap { overflow-x: auto; }
 }
+
+/* Anthem BGM control */
+.bgm-wrap { position: fixed; right: 16px; bottom: 90px; z-index: 1200; }
+.bgm-toggle {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid rgba(229, 29, 53, 0.5);
+  background: rgba(255,255,255,0.95);
+  color: #E51D35;
+  font-size: 1.25rem;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+  display: flex; align-items: center; justify-content: center;
+}
+.bgm-toggle.is-playing {
+  background: #E51D35; color: #fff; border-color: #E51D35;
+  animation: bgm-pulse 1.6s ease-in-out infinite;
+}
+@keyframes bgm-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229,29,53,0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(229,29,53,0); }
+}
+@media (max-width: 992px) {
+  .bgm-wrap { bottom: 88px; right: 12px; }
+}

@@ -259,5 +259,61 @@
 
 
 
+
+  <!-- Club anthem BGM — continuous loop -->
+  <div id="bgmWrap" class="bgm-wrap" aria-label="Background music">
+    <audio id="siteAnthem" src="{{ url_for('static', filename='audio/anthem.mp3') }}" loop preload="auto"></audio>
+    <button type="button" id="bgmToggle" class="bgm-toggle" title="Play / pause anthem" aria-label="Play anthem">♪</button>
+  </div>
+  <script>
+  (function(){
+    var audio = document.getElementById('siteAnthem');
+    var btn = document.getElementById('bgmToggle');
+    if (!audio || !btn) return;
+    audio.volume = 0.35;
+    var wantPlay = true;
+    try {
+      if (localStorage.getItem('rayzrs-bgm') === 'off') wantPlay = false;
+    } catch(e) {}
+    function setUI(playing){
+      btn.classList.toggle('is-playing', playing);
+      btn.textContent = playing ? '♪' : '🔇';
+      btn.title = playing ? 'Mute anthem' : 'Play anthem';
+    }
+    function tryPlay(){
+      if (!wantPlay) { setUI(false); return; }
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function(){ setUI(true); }).catch(function(){ setUI(false); });
+      }
+    }
+    btn.addEventListener('click', function(){
+      if (audio.paused) {
+        wantPlay = true;
+        try { localStorage.setItem('rayzrs-bgm', 'on'); } catch(e) {}
+        tryPlay();
+      } else {
+        audio.pause();
+        wantPlay = false;
+        try { localStorage.setItem('rayzrs-bgm', 'off'); } catch(e) {}
+        setUI(false);
+      }
+    });
+    // Autoplay after first user gesture (browser policy)
+    function unlock(){
+      tryPlay();
+      document.removeEventListener('click', unlock);
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('keydown', unlock);
+    }
+    document.addEventListener('click', unlock, { once: true });
+    document.addEventListener('touchstart', unlock, { once: true });
+    document.addEventListener('keydown', unlock, { once: true });
+    // Try immediate play (works if allowed)
+    tryPlay();
+    audio.addEventListener('ended', function(){ audio.currentTime = 0; audio.play(); });
+  })();
+  </script>
+
 </body>
 </html>
