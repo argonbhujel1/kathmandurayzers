@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Auction | Admin{% endblock %}
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div style="padding:0 20px 16px;"><strong style="color:var(--text);">KATHMANDU RAYZRS FC Admin</strong></div>
+    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('admin.auction_admin') }}">Auction</a>
+    <a href="{{ url_for('admin.orders_list') }}">Orders</a>
+    <a href="{{ url_for('admin.products_list') }}">Products</a>
+    <a href="{{ url_for('admin.news_list') }}">News</a>
+    <a href="{{ url_for('admin.matches_list') }}">Matches</a>
+    <a href="{{ url_for('admin.league_list') }}">League Table</a>
+    <a href="{{ url_for('admin.players_list') }}">Players</a>
+    <a href="{{ url_for('admin.settings') }}">Settings</a>
+    <a href="{{ url_for('admin.logout') }}">Logout</a>
+  </aside>
+  <div class="admin-main">
+    <div class="admin-header-bar">
+      <h1>Player Auction</h1>
+      <a href="{{ url_for('admin.auction_entry_edit') }}" class="btn btn-primary">+ Add Bid / Bought</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.auction_settings_save') }}" class="card" style="padding:24px;margin-bottom:28px;max-width:720px;">
+      <h3 style="color:var(--neon);margin-bottom:16px;font-size:0.9rem;letter-spacing:1px;">AUCTION SETTINGS</h3>
+      <div class="form-group">
+        <label><input type="checkbox" name="auction_enabled" {% if settings.get('auction_enabled','1') == '1' %}checked{% endif %}> Auction section ON (auto-off after end date)</label>
+      </div>
+      <div class="form-group">
+        <label>Auction end date &amp; time</label>
+        <input type="datetime-local" name="auction_date" class="form-control"
+               value="{{ (settings.get('auction_date','2026-12-26T10:00')|replace(' ','T'))[:16] }}">
+        <small class="text-muted">Default: 26 Dec 2026. After this time, countdown stops and LIVE BIDS hide.</small>
+      </div>
+      <div class="form-group">
+        <label>Title</label>
+        <input name="auction_title" class="form-control" value="{{ settings.get('auction_title','Player Auction') }}">
+      </div>
+      <div class="form-group">
+        <label>Notice / announcement</label>
+        <textarea name="auction_notice" class="form-control" rows="3">{{ settings.get('auction_notice','') }}</textarea>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="auction_show_bids" {% if settings.get('auction_show_bids','1') == '1' %}checked{% endif %}> Show live bids on public page</label>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="auction_show_bought" {% if settings.get('auction_show_bought','1') == '1' %}checked{% endif %}> Show bought / signed players</label>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+      <a href="{{ url_for('main.auction') }}" class="btn btn-outline" target="_blank" style="margin-left:8px;">View public page</a>
+    </form>
+
+    <h3 style="color:var(--text);margin-bottom:12px;">Bids &amp; signings</h3>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Player</th><th>Pos</th><th>Status</th><th>Bid</th><th>Published</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for e in entries %}
+        <tr>
+          <td>{{ e.player_name }}</td>
+          <td>{{ e.position or '—' }}</td>
+          <td>{{ e.status }}</td>
+          <td>{{ e.bid_amount or '—' }}</td>
+          <td>{% if e.is_published %}Yes{% else %}No{% endif %}</td>
+          <td class="admin-actions">
+            <a href="{{ url_for('admin.auction_entry_edit', id=e.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('admin.auction_entry_delete', id=e.id) }}" style="display:inline;" onsubmit="return confirm('Delete?');">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No entries yet. Add players as Rayzrs bid or buy during the auction.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

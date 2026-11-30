@@ -341,3 +341,20 @@ class AllTimeXI(db.Model):
     photo = db.Column(db.Text)
     order = db.Column(db.Integer, default=0)
     is_published = db.Column(db.Boolean, default=True)
+
+
+class AuctionEntry(db.Model):
+    """Players Rayzrs bid on or bought in the league auction."""
+    __tablename__ = 'auction_entries'
+    id = db.Column(db.Integer, primary_key=True)
+    player_name = db.Column(db.String(120), nullable=False)
+    position = db.Column(db.String(60))
+    nationality = db.Column(db.String(60), default='Nepal')
+    status = db.Column(db.String(20), default='bidding')  # bidding, bought, lost
+    bid_amount = db.Column(db.String(50))  # display string e.g. Rs. 15 Lakh
+    note = db.Column(db.Text)
+    photo = db.Column(db.Text)
+    order = db.Column(db.Integer, default=0)
+    is_published = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

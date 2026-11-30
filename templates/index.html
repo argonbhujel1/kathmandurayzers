@@ -28,6 +28,53 @@
   </div>
 </section>
 
+{% if auction and auction.enabled %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <a href="{{ url_for('main.auction') }}" class="card" style="display:block;padding:22px 24px;text-decoration:none;border:1px solid rgba(229,29,53,0.35);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+          <div style="color:var(--neon);font-weight:800;letter-spacing:2px;font-size:0.8rem;">{% if auction.is_live %}🔴 LIVE AUCTION{% else %}AUCTION{% endif %}</div>
+          <div style="color:var(--text);font-size:1.2rem;font-weight:700;margin-top:4px;">{{ auction.title or 'Player Auction' }}</div>
+          {% if auction.notice %}<p class="text-muted" style="margin:6px 0 0;font-size:0.9rem;max-width:520px;">{{ auction.notice[:140] }}{% if auction.notice|length > 140 %}…{% endif %}</p>{% endif %}
+        </div>
+        {% if auction.is_live %}
+        <div id="homeAuctionCd" class="auction-cd" data-end="{{ auction.end_iso }}" style="margin:0;">
+          <div class="cd-box"><span class="cd-num" data-u="d">0</span><span class="cd-lab">D</span></div>
+          <div class="cd-box"><span class="cd-num" data-u="h">0</span><span class="cd-lab">H</span></div>
+          <div class="cd-box"><span class="cd-num" data-u="m">0</span><span class="cd-lab">M</span></div>
+          <div class="cd-box"><span class="cd-num" data-u="s">0</span><span class="cd-lab">S</span></div>
+        </div>
+        {% else %}
+        <span class="btn btn-outline btn-sm">View results</span>
+        {% endif %}
+      </div>
+    </a>
+  </div>
+</section>
+{% if auction.is_live %}
+<script>
+(function(){
+  var el = document.getElementById('homeAuctionCd');
+  if (!el) return;
+  var end = new Date(el.getAttribute('data-end')).getTime();
+  function tick(){
+    var d = Math.max(0, end - Date.now());
+    var s = Math.floor(d/1000);
+    var days = Math.floor(s/86400); s%=86400;
+    var hrs = Math.floor(s/3600); s%=3600;
+    var mins = Math.floor(s/60); s%=60;
+    var map = {d:days,h:hrs,m:mins,s:s};
+    el.querySelectorAll('[data-u]').forEach(function(n){ n.textContent = map[n.getAttribute('data-u')]; });
+    if (d<=0) location.reload();
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+{% endif %}
+{% endif %}
+
+
 <section class="section">
   <div class="container">
     <h2 class="section-title">Next Match</h2>

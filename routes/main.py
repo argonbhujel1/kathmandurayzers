@@ -3,7 +3,7 @@ from flask import render_template, request, redirect, url_for, flash, session, j
 from flask_login import login_required, current_user
 from models import (
     db, Match, News, Product, Player, Leadership, GalleryImage, ClubInfo,
-    MembershipPlan, Member, ContactMessage, Sponsor, SiteSetting, CartItem, LeagueStanding, TopPerformer
+    MembershipPlan, Member, ContactMessage, Sponsor, SiteSetting, CartItem, LeagueStanding, TopPerformer, AuctionEntry
 )
 from utils.helpers import generate_membership_number, slugify
 from datetime import datetime, timedelta
@@ -15,6 +15,45 @@ def get_setting(key, default=''):
     return s.value if s else default
 
 @main_bp.route('/')
+
+def _auction_state():
+    """Return auction dict for templates. Auto-off after end datetime."""
+    from datetime import datetime
+    def gs(key, default=''):
+        s = SiteSetting.query.filter_by(key=key).first()
+        return (s.value if s and s.value is not None else default)
+    enabled = gs('auction_enabled', '1') == '1'
+    date_str = gs('auction_date', '2026-12-26T10:00:00')
+    end = None
+    for fmt in ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M', '%Y-%m-%d'):
+        try:
+            end = datetime.strptime(date_str.strip()[:19], fmt)
+            break
+        except ValueError:
+            continue
+    if end is None:
+        end = datetime(2026, 12, 26, 10, 0, 0)
+    # Auction window: show until end of auction day (23:59:59) if only date, else exact
+    now = datetime.utcnow() + __import__('datetime').timedelta(hours=5, minutes=45)  # Nepal approx
+    # Use local-ish: store as naive local
+    now = datetime.now()
+    is_live = enabled and now < end
+    is_ended = enabled and now >= end
+    show = enabled  # page visible while enabled; countdown only if live
+    return {
+        'enabled': enabled,
+        'is_live': is_live,
+        'is_ended': is_ended or (enabled and not is_live),
+        'show_section': enabled and (is_live or True),  # show while enabled
+        'end': end,
+        'end_iso': end.strftime('%Y-%m-%dT%H:%M:%S'),
+        'title': gs('auction_title', 'Player Auction'),
+        'notice': gs('auction_notice', ''),
+        'show_bids': gs('auction_show_bids', '1') == '1',
+        'show_bought': gs('auction_show_bought', '1') == '1',
+    }
+
+
 def index():
     next_match = Match.query.filter(
         Match.status == 'upcoming',
@@ -83,6 +122,7 @@ def index():
     return render_template('index.html',
         next_match=next_match,
         recent_results=recent_results,
+        auction=_auction_state(),
         upcoming=upcoming,
         latest_news=latest_news,
         featured_products=featured_products,
@@ -635,3 +675,27 @@ Disallow: /api/
 Sitemap: {host}/sitemap.xml
 """
     return Response(body, mimetype='text/plain')
+
+
+@main_bp.route('/auction')
+def auction():
+    state = _auction_state()
+    bids = []
+    bought = []
+    if state.get('show_bids'):
+        bids = AuctionEntry.query.filter_by(is_published=True, status='bidding').order_by(AuctionEntry.order, AuctionEntry.id).all()
+    if state.get('show_bought'):
+        bought = AuctionEntry.query.filter(
+            AuctionEntry.is_published == True,
+            AuctionEntry.status.in_(['bought', 'lost'])
+        ).order_by(AuctionEntry.order, AuctionEntry.id).all()
+        bought_only = AuctionEntry.query.filter_by(is_published=True, status='bought').order_by(AuctionEntry.order, AuctionEntry.id).all()
+    else:
+        bought_only = []
+    return render_template(
+        'auction.html',
+        auction=state,
+        bids=bids,
+        bought=bought_only,
+        all_entries=AuctionEntry.query.filter_by(is_published=True).order_by(AuctionEntry.order, AuctionEntry.id).all(),
+    )

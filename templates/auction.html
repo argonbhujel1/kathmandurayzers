@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ auction.title or 'Player Auction' }} | Kathmandu Rayzrs FC{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{{ auction.title or 'PLAYER AUCTION' }}</h1>
+    <p>Kathmandu Rayzrs FC · Live bids &amp; signings</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container" style="max-width:960px;">
+
+    {% if not auction.enabled %}
+    <div class="card" style="padding:32px;text-align:center;">
+      <h2 style="color:var(--text);">Auction is currently off</h2>
+      <p class="text-muted">Check back when the club publishes auction updates.</p>
+    </div>
+    {% else %}
+
+    {% if auction.notice %}
+    <div class="card auction-notice" style="padding:20px 24px;margin-bottom:28px;border-left:4px solid var(--neon);">
+      <strong style="color:var(--neon);letter-spacing:1px;font-size:0.8rem;">NOTICE</strong>
+      <p style="margin:8px 0 0;color:var(--text);line-height:1.6;">{{ auction.notice }}</p>
+    </div>
+    {% endif %}
+
+    <div class="card auction-countdown-card" style="padding:28px;text-align:center;margin-bottom:32px;">
+      {% if auction.is_live %}
+      <p style="color:var(--neon);font-weight:700;letter-spacing:2px;font-size:0.85rem;margin-bottom:8px;">AUCTION COUNTDOWN</p>
+      <p class="text-muted" style="margin-bottom:16px;">Ends {{ auction.end.strftime('%d %B %Y · %H:%M') }}</p>
+      <div id="auctionCountdown" class="auction-cd" data-end="{{ auction.end_iso }}">
+        <div class="cd-box"><span class="cd-num" data-u="d">0</span><span class="cd-lab">Days</span></div>
+        <div class="cd-box"><span class="cd-num" data-u="h">0</span><span class="cd-lab">Hours</span></div>
+        <div class="cd-box"><span class="cd-num" data-u="m">0</span><span class="cd-lab">Mins</span></div>
+        <div class="cd-box"><span class="cd-num" data-u="s">0</span><span class="cd-lab">Secs</span></div>
+      </div>
+      {% else %}
+      <p style="color:var(--neon);font-weight:700;letter-spacing:2px;">AUCTION ENDED</p>
+      <p class="text-muted" style="margin-top:8px;">The auction window closed on {{ auction.end.strftime('%d %B %Y') }}. Signed players remain listed below.</p>
+      {% endif %}
+    </div>
+
+    {% if auction.show_bought %}
+    <h2 class="section-title" style="text-align:left;font-size:1.4rem;">BOUGHT BY RAYZRS</h2>
+    <p class="section-sub" style="text-align:left;margin-bottom:16px;">Players successfully signed in the auction</p>
+    {% if bought %}
+    <div class="grid-3" style="margin-bottom:40px;">
+      {% for e in bought %}
+      <div class="card" style="padding:18px;display:flex;gap:14px;align-items:center;">
+        <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(229,29,53,0.1);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          {% if e.photo %}<img src="{{ e.photo|media_url }}" alt="" style="width:100%;height:100%;object-fit:cover;">{% else %}⚽{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:800;color:var(--text);">{{ e.player_name }}</div>
+          <div class="text-muted" style="font-size:0.8rem;">{{ e.position or '—' }}{% if e.nationality %} · {{ e.nationality }}{% endif %}</div>
+          {% if e.bid_amount %}<div style="color:var(--neon);font-weight:700;margin-top:4px;">{{ e.bid_amount }}</div>{% endif %}
+          <span style="display:inline-block;margin-top:6px;font-size:0.7rem;background:rgba(5,150,105,0.15);color:#059669;padding:2px 8px;border-radius:20px;">BOUGHT</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted" style="margin-bottom:32px;">No signings published yet.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if auction.show_bids and auction.is_live %}
+    <h2 class="section-title" style="text-align:left;font-size:1.4rem;">LIVE BIDS</h2>
+    <p class="section-sub" style="text-align:left;margin-bottom:16px;">Players Rayzrs are bidding on</p>
+    {% if bids %}
+    <div class="grid-3">
+      {% for e in bids %}
+      <div class="card" style="padding:18px;display:flex;gap:14px;align-items:center;">
+        <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(229,29,53,0.08);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          {% if e.photo %}<img src="{{ e.photo|media_url }}" alt="" style="width:100%;height:100%;object-fit:cover;">{% else %}🎯{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:800;color:var(--text);">{{ e.player_name }}</div>
+          <div class="text-muted" style="font-size:0.8rem;">{{ e.position or '—' }}</div>
+          {% if e.bid_amount %}<div style="color:var(--neon);font-weight:700;margin-top:4px;">{{ e.bid_amount }}</div>{% endif %}
+          <span style="display:inline-block;margin-top:6px;font-size:0.7rem;background:rgba(229,29,53,0.12);color:#E51D35;padding:2px 8px;border-radius:20px;">BIDDING</span>
+          {% if e.note %}<p class="text-muted" style="font-size:0.75rem;margin-top:6px;">{{ e.note }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">No live bids published yet. Admin can add them as the auction progresses.</p>
+    {% endif %}
+    {% endif %}
+
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if auction.enabled and auction.is_live %}
+<script>
+(function(){
+  var el = document.getElementById('auctionCountdown');
+  if (!el) return;
+  var end = new Date(el.getAttribute('data-end')).getTime();
+  function tick(){
+    var now = Date.now();
+    var d = Math.max(0, end - now);
+    if (d <= 0) {
+      el.innerHTML = '<p style="font-weight:700;color:var(--neon);">Auction has ended</p>';
+      setTimeout(function(){ location.reload(); }, 4000);
+      return;
+    }
+    var s = Math.floor(d/1000);
+    var days = Math.floor(s/86400); s %= 86400;
+    var hrs = Math.floor(s/3600); s %= 3600;
+    var mins = Math.floor(s/60); s %= 60;
+    el.querySelector('[data-u="d"]').textContent = days;
+    el.querySelector('[data-u="h"]').textContent = hrs;
+    el.querySelector('[data-u="m"]').textContent = mins;
+    el.querySelector('[data-u="s"]').textContent = s;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+{% endif %}
+{% endblock %}

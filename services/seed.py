@@ -55,10 +55,30 @@ def seed_all(app):
             ('tiktok', '#'),
             ('uucc_name', 'UUCC UNIVERSAL UTILITY & COMPUTING COMPANY'),
             ('uucc_url', 'https://uucc.org.np/'),
+            ('auction_date', '2026-12-26T10:00:00'),
+            ('auction_enabled', '1'),
+            ('auction_title', 'Player Auction'),
+            ('auction_notice', 'Kathmandu Rayzrs FC will take part in the official player auction. Follow live bids and signings here.'),
+            ('auction_show_bids', '1'),
+            ('auction_show_bought', '1'),
         ]
         for key, value in settings:
             if not SiteSetting.query.filter_by(key=key).first():
                 db.session.add(SiteSetting(key=key, value=value))
+
+
+        # Ensure auction settings exist
+        auction_defaults = {
+            'auction_date': '2026-12-26T10:00:00',
+            'auction_enabled': '1',
+            'auction_title': 'Player Auction',
+            'auction_notice': 'Kathmandu Rayzrs FC will take part in the official player auction. Follow live bids and signings here.',
+            'auction_show_bids': '1',
+            'auction_show_bought': '1',
+        }
+        for k, v in auction_defaults.items():
+            if not SiteSetting.query.filter_by(key=k).first():
+                db.session.add(SiteSetting(key=k, value=v))
 
         # Matches: no auto-seeded results (NFL double round-robin managed in Admin)
 

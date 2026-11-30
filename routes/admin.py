@@ -3,7 +3,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from models import (
     db, User, Match, News, Product, ProductCategory, ProductVariant,
     MembershipPlan, Member, ContactMessage, Player, Leadership, GalleryImage,
-    Sponsor, Order, ClubInfo, SiteSetting, LeagueStanding, TopPerformer, MuseumItem, ClubLegend, AllTimeXI
+    Sponsor, Order, ClubInfo, SiteSetting, LeagueStanding, TopPerformer, MuseumItem, ClubLegend, AllTimeXI, AuctionEntry
 )
 from utils.helpers import slugify, save_upload, save_image_from_url, resolve_image_input
 from datetime import datetime
@@ -983,3 +983,69 @@ def performer_delete(id):
     db.session.commit()
     flash('Deleted.', 'success')
     return redirect(url_for('admin.performers_list'))
+
+
+# ---------- Auction ----------
+@admin_bp.route('/auction')
+@admin_required
+def auction_admin():
+    from models import SiteSetting
+    settings = {s.key: s.value for s in SiteSetting.query.filter(SiteSetting.key.like('auction_%')).all()}
+    entries = AuctionEntry.query.order_by(AuctionEntry.order, AuctionEntry.id).all()
+    return render_template('admin/auction.html', settings=settings, entries=entries)
+
+@admin_bp.route('/auction/settings', methods=['POST'])
+@admin_required
+def auction_settings_save():
+    from models import SiteSetting
+    fields = {
+        'auction_date': (request.form.get('auction_date') or '2026-12-26T10:00').replace(' ', 'T')[:19],
+        'auction_enabled': '1' if request.form.get('auction_enabled') == 'on' else '0',
+        'auction_title': (request.form.get('auction_title') or 'Player Auction').strip()[:120],
+        'auction_notice': (request.form.get('auction_notice') or '').strip(),
+        'auction_show_bids': '1' if request.form.get('auction_show_bids') == 'on' else '0',
+        'auction_show_bought': '1' if request.form.get('auction_show_bought') == 'on' else '0',
+    }
+    for k, v in fields.items():
+        s = SiteSetting.query.filter_by(key=k).first()
+        if s:
+            s.value = v
+        else:
+            db.session.add(SiteSetting(key=k, value=v))
+    db.session.commit()
+    flash('Auction settings saved.', 'success')
+    return redirect(url_for('admin.auction_admin'))
+
+@admin_bp.route('/auction/entry/new', methods=['GET', 'POST'])
+@admin_bp.route('/auction/entry/<int:id>/edit', methods=['GET', 'POST'])
+@admin_required
+def auction_entry_edit(id=None):
+    item = AuctionEntry.query.get(id) if id else None
+    if request.method == 'POST':
+        if not item:
+            item = AuctionEntry(player_name='')
+            db.session.add(item)
+        item.player_name = (request.form.get('player_name') or '').strip() or 'Unknown'
+        item.position = (request.form.get('position') or '').strip()
+        item.nationality = (request.form.get('nationality') or 'Nepal').strip()
+        item.status = (request.form.get('status') or 'bidding').strip()
+        item.bid_amount = (request.form.get('bid_amount') or '').strip()
+        item.note = (request.form.get('note') or '').strip()
+        item.order = int(request.form.get('order') or 0)
+        item.is_published = request.form.get('is_published') == 'on'
+        path = resolve_image_input('photo', 'photo_url', request.form, request.files, 'auction')
+        if path:
+            item.photo = path
+        db.session.commit()
+        flash('Auction entry saved.', 'success')
+        return redirect(url_for('admin.auction_admin'))
+    return render_template('admin/auction_entry_form.html', item=item)
+
+@admin_bp.route('/auction/entry/<int:id>/delete', methods=['POST'])
+@admin_required
+def auction_entry_delete(id):
+    item = AuctionEntry.query.get_or_404(id)
+    db.session.delete(item)
+    db.session.commit()
+    flash('Deleted.', 'success')
+    return redirect(url_for('admin.auction_admin'))

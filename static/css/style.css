@@ -2755,3 +2755,22 @@ html .footer {
 @media (max-width: 992px) {
   .bgm-wrap { bottom: 88px; right: 12px; }
 }
+
+/* Auction countdown */
+.auction-cd {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+.auction-cd .cd-box {
+  min-width: 64px; padding: 12px 10px;
+  background: rgba(229, 29, 53, 0.08);
+  border: 1px solid rgba(229, 29, 53, 0.25);
+  border-radius: 12px; text-align: center;
+}
+.auction-cd .cd-num {
+  display: block; font-size: 1.6rem; font-weight: 800;
+  color: #E51D35; font-family: var(--font-display); line-height: 1.1;
+}
+.auction-cd .cd-lab {
+  font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-muted);
+}
