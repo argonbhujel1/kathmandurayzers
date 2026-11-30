@@ -12,9 +12,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ request.url }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icon-192.png') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon-32.png') }}">
   {% if club_logo %}
   <link rel="icon" type="image/png" href="{{ club_logo|media_url }}">
-  <link rel="apple-touch-icon" href="{{ club_logo|media_url }}">
   {% endif %}
   <script>document.documentElement.setAttribute("data-theme","light");try{localStorage.removeItem("rayzrs-theme");}catch(e){}</script>
   {% block extra_css %}{% endblock %}
@@ -136,9 +141,7 @@
           <a href="#">Instagram</a>
           <a href="#">X / Twitter</a>
           <a href="#">YouTube</a>
-          <p class="text-muted" style="font-size:0.8rem;margin-top:12px;">
-            [Official social links coming soon]
-          </p>
+
         </div>
       </div>
       <div class="footer-bottom">

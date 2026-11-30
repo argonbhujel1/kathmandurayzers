@@ -2677,3 +2677,57 @@ html .footer {
   background: #0F172A !important;
   color: #E2E8F0 !important;
 }
+
+/* ===== Extra mobile responsiveness ===== */
+@media (max-width: 768px) {
+  .container { padding: 0 14px; }
+  .page-header h1 { font-size: 1.6rem; }
+  .hero h1 { font-size: 2rem !important; letter-spacing: 1px !important; }
+  .hero-btns { flex-direction: column; width: 100%; }
+  .hero-btns .btn { width: 100%; text-align: center; }
+  .match-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px;
+    padding: 14px;
+  }
+  .lt-table { font-size: 0.75rem; }
+  .lt-table th, .lt-table td { padding: 8px 4px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr !important; }
+  .plan-card { margin-bottom: 12px; }
+  .footer-grid { grid-template-columns: 1fr !important; }
+  .nav-actions .btn-outline, .nav-actions .btn-primary { display: none; }
+}
+@media (max-width: 480px) {
+  .logo-text { font-size: 0.95rem; }
+  .section { padding: 40px 0; }
+  .lt-wrap { overflow-x: auto; }
+}
+
+/* ===== Extra mobile responsiveness ===== */
+@media (max-width: 768px) {
+  .container { padding: 0 14px; }
+  .page-header h1 { font-size: 1.6rem; }
+  .hero h1 { font-size: 2rem !important; letter-spacing: 1px !important; }
+  .hero-btns { flex-direction: column; width: 100%; }
+  .hero-btns .btn { width: 100%; text-align: center; }
+  .match-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px;
+    padding: 14px;
+  }
+  .lt-table { font-size: 0.75rem; }
+  .lt-table th, .lt-table td { padding: 8px 4px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; display: flex; }
+  .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr !important; }
+  .plan-card { margin-bottom: 12px; }
+  .footer-grid { grid-template-columns: 1fr !important; }
+  .nav-actions .btn-outline, .nav-actions .btn-primary { display: none; }
+}
+@media (max-width: 480px) {
+  .logo-text { font-size: 0.95rem; }
+  .section { padding: 40px 0; }
+  .lt-wrap { overflow-x: auto; }
+}

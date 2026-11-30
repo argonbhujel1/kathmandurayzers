@@ -426,7 +426,7 @@ def player_edit(id=None):
         if path:
             item.photo = path
         db.session.commit()
-        flash('Player saved. Publish when official data is ready.', 'success')
+        flash('Player saved.', 'success')
         return redirect(url_for('admin.players_list'))
     return render_template('admin/player_form.html', item=item)
 

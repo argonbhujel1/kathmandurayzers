@@ -60,127 +60,30 @@ def seed_all(app):
             if not SiteSetting.query.filter_by(key=key).first():
                 db.session.add(SiteSetting(key=key, value=value))
 
-        # Clear old fixtures so Jhapa-era matches never linger
-        try:
-            Match.query.delete()
-            db.session.flush()
-            print('Cleared all matches')
-        except Exception as e:
-            print('match clear:', e)
+        # Matches: no auto-seeded results (NFL double round-robin managed in Admin)
 
-        # NSL Season 3 — results (illustrative; replace via admin with official)
-        nsl3_matches = [
-            # opponent, date, home, jhapa_goals, opp_goals, report
-            ('Butwal Lumbini FC', datetime(2025, 3, 30, 12, 45), True, 0, 0,
-             'NSL Season 3 · Goalless draw. Kathmandu Rayzrs FC Scorers: None. Opponent Scorers: None.'),
-            ('Jhapa FC', datetime(2025, 4, 3, 12, 45), True, 0, 0,
-             'NSL Season 3 · Goalless draw. Kathmandu Rayzrs FC Scorers: None. Opponent Scorers: None.'),
-            ('FC Chitwan', datetime(2025, 4, 6, 12, 45), True, 1, 1,
-             "NSL Season 3 · 1-1. Kathmandu Rayzrs FC Scorers: Alhaji Gero (90+4' Pen). Opponent Scorers: Torric Jebrin (27')."),
-            ('Pokhara Thunders', datetime(2025, 4, 12, 12, 45), True, 1, 1,
-             'NSL Season 3 · 1-1. Kathmandu Rayzrs FC Scorers: Lazar Arsic. Opponent Scorers: Stéphane Binong.'),
-            ('Dhangadhi FC', datetime(2025, 4, 14, 12, 45), True, 0, 1,
-             'NSL Season 3 · Loss 0-1. Kathmandu Rayzrs FC Scorers: None. Opponent Scorers: Ahmad Hijazi.'),
-            ('Lalitpur City FC', datetime(2025, 4, 16, 12, 45), True, 1, 1,
-             "NSL Season 3 · 1-1. Kathmandu Rayzrs FC Scorers: Laken Limbu (66'). Opponent Scorers: Nabin Lama (54')."),
-        ]
-        for opp, dt, home, jg, og, report in nsl3_matches:
-            exists = Match.query.filter(
-                Match.opponent == opp,
-                Match.competition == 'Nepal Super League Season 3',
-            ).first()
-            if exists:
-                exists.match_date = dt
-                exists.is_home = home
-                exists.status = 'finished'
-                exists.home_score = jg if home else og
-                exists.away_score = og if home else jg
-                exists.venue = 'Dashrath Rangasala, Kathmandu'
-                exists.match_report = report
-                exists.is_published = True
-                exists.is_demo = False
-            else:
-                db.session.add(Match(
-                    opponent=opp,
-                    match_date=dt,
-                    is_home=home,
-                    status='finished',
-                    home_score=jg if home else og,
-                    away_score=og if home else jg,
-                    venue='Dashrath Rangasala, Kathmandu',
-                    competition='Nepal Super League Season 3',
-                    match_report=report,
-                    is_demo=False,
+        # Nepal Football League table — seed only when empty (double RR structure)
+        if LeagueStanding.query.count() == 0:
+            nfl_teams = [
+                (1, 'Kathmandu Rayzrs FC', True),
+                (2, 'Lalitpur City FC', False),
+                (3, 'Pokhara Thunders', False),
+                (4, 'Dhangadhi FC', False),
+                (5, 'FC Chitwan', False),
+                (6, 'Butwal Lumbini FC', False),
+                (7, 'Jhapa FC', False),
+            ]
+            for pos, team, is_home in nfl_teams:
+                db.session.add(LeagueStanding(
+                    team_name=team,
+                    season='NFL 2025/26',
+                    position=pos,
+                    played=0, won=0, drawn=0, lost=0,
+                    goals_for=0, goals_against=0, points=0,
+                    is_home=is_home,
                     is_published=True,
                 ))
-
-        # Wipe any old Jhapa / wrong league tables then seed clean NSL S3
-        try:
-            LeagueStanding.query.delete()
-            db.session.flush()
-            print('Cleared all league standings')
-        except Exception as e:
-            print('standings clear:', e)
-
-        # NSL Season 3 final league table
-        table_rows = [
-            # pos, team, pld, w, d, l, gf, ga, pts, is_home  (NSL S3 illustrative final – replace via admin with official)
-            (1, 'Lalitpur City FC', 6, 3, 3, 0, 10, 6, 12, False),
-            (2, 'Dhangadhi FC', 6, 3, 2, 1, 9, 5, 11, False),
-            (3, 'FC Chitwan', 6, 3, 1, 2, 8, 6, 10, False),
-            (4, 'Pokhara Thunders', 6, 2, 2, 2, 7, 6, 8, False),
-            (5, 'Kathmandu Rayzrs FC', 6, 2, 2, 2, 6, 7, 8, True),
-            (6, 'Jhapa FC', 6, 0, 5, 1, 3, 4, 5, False),
-            (7, 'Butwal Lumbini FC', 6, 0, 1, 5, 1, 10, 1, False),
-        ]
-        for pos, team, pld, w, d, l, gf, ga, pts, is_j in table_rows:
-            row = LeagueStanding.query.filter_by(team_name=team, season='NSL S3 2025').first()
-            if not row:
-                row = LeagueStanding(team_name=team, season='NSL S3 2025')
-                db.session.add(row)
-            row.position = pos
-            row.played = pld
-            row.won = w
-            row.drawn = d
-            row.lost = l
-            row.goals_for = gf
-            row.goals_against = ga
-            row.points = pts
-            row.is_home = is_j
-            row.is_published = True
-
-        # Fair Play Award setting
-        # Fair Play — do not invent awards; clear any old Jhapa text
-        fp = SiteSetting.query.filter_by(key='fair_play_award').first()
-        if fp:
-            # Clear if it still mentions Jhapa or unverified claim
-            val = (fp.value or '')
-            if 'Jhapa' in val or 'Fair Play' in val:
-                fp.value = ''
-        else:
-            db.session.add(SiteSetting(key='fair_play_award', value=''))
-
-
-        # Remove only old is_demo placeholder matches (keep official history)
-        try:
-            for m in Match.query.filter_by(is_demo=True).all():
-                # keep if official competition name
-                comp = (m.competition or '')
-                if 'Season 3' in comp or 'NSL' in comp:
-                    m.is_demo = False
-                    continue
-                db.session.delete(m)
-            for row in LeagueStanding.query.all():
-                if (row.season or '') not in ('NSL S3 2025',):
-                    if not row.is_home and row.season not in ('NSL S3 2025',):
-                        # keep NSL S3 only for multi-team table; delete random demo
-                        if row.season and 'NSL S3' not in (row.season or ''):
-                            db.session.delete(row)
-            db.session.flush()
-            print('Cleaned demo matches')
-        except Exception as e:
-            print('cleanup matches:', e)
-
+            print('NFL league table seeded (0 matches — double round-robin via Admin)')
 
         # --- Club history (accurate verified facts only) ---
         # Matches seeded only via admin or future official data. No fabricated results.
@@ -266,16 +169,10 @@ Together we are stronger. One Club. One Pride.'''),
         # Demo Products
         if Product.query.count() == 0:
             products_data = [
-                ('Kathmandu Rayzrs FC Home Jersey', 'Jerseys', 2999, 'Official home kit in classic light blue. Premium fabric, embroidered crest placeholder.', True),
-                ('Kathmandu Rayzrs FC Away Jersey', 'Jerseys', 2999, 'Official away kit. Clean design for the road.', True),
-                ('Kathmandu Rayzrs FC Goalkeeper Jersey', 'Jerseys', 2799, 'Specialist goalkeeper shirt with enhanced padding areas.', False),
-                ('Training Kit Top', 'Training', 1899, 'Breathable training top for daily sessions.', False),
-                ('Training Shorts', 'Training', 999, 'Lightweight training shorts with club branding.', False),
-                ('Full Tracksuit', 'Tracksuits', 4499, 'Premium tracksuit jacket and pants set.', True),
-                ('Club T-Shirt', 'T-Shirts', 1299, 'Everyday cotton t-shirt with crest motif.', True),
-                ('Hoodie – The Yoddhas', 'Hoodies', 2499, 'Warm hoodie featuring The Yoddhas design.', True),
-                ('Official Cap', 'Caps', 799, 'Adjustable cap with embroidered logo placeholder.', False),
-                ('Supporters Scarf', 'Scarves', 999, 'Classic woven scarf in club colours.', False),
+                ('Home Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Home Jersey Set. Includes jersey. Premium quality.', True),
+                ('Away Jersey Set', 'Jerseys', 4499, 'Official Kathmandu Rayzrs FC Away Jersey Set. Includes jersey. Premium quality.', True),
+                ('GK Home Jersey Set', 'Jerseys', 4299, 'Official Goalkeeper Home Jersey Set. Specialist GK cut with club crest.', True),
+                ('GK Away Jersey Set', 'Jerseys', 4299, 'Official Goalkeeper Away Jersey Set. Specialist GK cut with club crest.', True),
             ]
             for name, cat_name, price, desc, featured in products_data:
                 cat = ProductCategory.query.filter_by(name=cat_name).first()
@@ -338,6 +235,22 @@ Together we are stronger. One Club. One Pride.'''),
                     ))
 
 
+
+        # Keep shop to 4 official jersey sets only
+        try:
+            allowed = {
+                'Home Jersey Set', 'Away Jersey Set',
+                'GK Home Jersey Set', 'GK Away Jersey Set',
+            }
+            for p in Product.query.all():
+                if p.name not in allowed:
+                    p.is_active = False
+                else:
+                    p.is_active = True
+            db.session.flush()
+        except Exception as e:
+            print('product filter:', e)
+
         # Update existing membership plans (Fan free, tickets)
         for name, price, tickets in [('Fan', 0, 0), ('Silver', 1500, 0), ('Gold', 3000, 1), ('Premium', 5000, 2)]:
             plan = MembershipPlan.query.filter_by(name=name).first()
@@ -347,17 +260,10 @@ Together we are stronger. One Club. One Pride.'''),
                     plan.free_tickets = tickets
 
 
-        # --- Squad: only verified Rayzrs names; nothing published until admin confirms ---
-        # Unpublish everything first so old Jhapa seed never shows on public site
-        try:
-            for pl in Player.query.all():
-                pl.is_published = False
-            db.session.flush()
-        except Exception as e:
-            print('player unpublish all:', e)
+        # Players: never auto-unpublish admin-added players
 
         # --- Official public NSL squad (name/number/position from public sources) ---
-        if Player.query.filter_by(is_published=True).count() < 5:
+        if Player.query.count() == 0:  # only seed once when empty — never touch admin players
             nsl_players = [
                 # GK
                 dict(name='Nemanja Lemajic', number=1, position='Goalkeeper (GK)', nationality='Montenegro', order=1),
@@ -400,67 +306,8 @@ Together we are stronger. One Club. One Pride.'''),
                     ))
             print('NSL players seeded')
 
-        # Historical / archive players from public profiles (add if missing)
-        archive_players = [
-            dict(name='Anjan Bista', number=7, position='Left Winger / Centre-Forward (LW/CF)', nationality='Nepal', order=40,
-                 career='First marquee player · Kathmandu Rayzrs FC 2022–23 · Nepal national team'),
-            dict(name='Stefan Cupic', number=25, position='Goalkeeper (GK)', nationality='Serbia', order=41,
-                 career='NSL 2023 · 8 apps · 5 clean sheets · media Best XI'),
-            dict(name='Samandar Ochilov', number=20, position='Centre Back (CB)', nationality='Uzbekistan', order=42,
-                 career='NSL 2023 foreign centre-back'),
-            dict(name='Amit Tamang', number=None, position='Left-Back (LB)', nationality='Nepal', order=43,
-                 career='2022 inaugural NSL squad'),
-            dict(name='Yogesh Gurung', number=15, position='Centre Back (CB)', nationality='Nepal', order=44,
-                 career='NSL 2023 defensive unit'),
-            dict(name='Laxman Ruchal', number=None, position='Winger / Midfielder', nationality='Nepal', order=45,
-                 career='NSL 2023 attacking unit'),
-            dict(name='Utsav Rai', number=None, position='Central Midfielder (CM)', nationality='Nepal', order=46,
-                 career='2022 inaugural squad'),
-            dict(name='Sesehang Angdembe', number=None, position='Defensive Midfielder (DM)', nationality='Nepal', order=47,
-                 career='2022 inaugural squad'),
-            dict(name='Aashish Lama', number=None, position='Centre-Forward (ST)', nationality='Nepal', order=48,
-                 career='2022 inaugural squad'),
-            dict(name='Dev Limbu', number=None, position='Goalkeeper (GK)', nationality='Nepal', order=49,
-                 career='2022 inaugural goalkeeper'),
-            dict(name='Kamal Shrestha', number=None, position='Right-Back (RB)', nationality='Nepal', order=50,
-                 career='2022 auction signing'),
-            dict(name='Nishan Khadka', number=None, position='Defender', nationality='Nepal', order=51,
-                 career='2022 Golden Buzzer signing'),
-            dict(name='Santosh Tamang', number=None, position='Attacking Midfielder (AM)', nationality='Nepal', order=52,
-                 career='2022 major auction signing'),
-            dict(name='Ranjan Bista', number=None, position='Midfielder', nationality='Nepal', order=53,
-                 career='2022 inaugural midfield'),
-            dict(name='Bipin Kandel', number=None, position='Midfielder', nationality='Nepal', order=54,
-                 career='2022 inaugural midfield'),
-            dict(name='Janak Koirala', number=None, position='Defender', nationality='Nepal', order=55,
-                 career='2022 inaugural defender'),
-            dict(name='Jorge Pelaz Sanchez', number=None, position='Centre-Forward (ST)', nationality='Spain', order=58,
-                 career='NSL 2023 · Canillas · foreign striker'),
-            dict(name='Nando Cozar', number=None, position='Central Midfielder (CM)', nationality='Spain', order=59,
-                 career='NSL 2023 foreign midfielder'),
-        ]
-        for pl in archive_players:
-            if not Player.query.filter_by(name=pl['name']).first():
-                db.session.add(Player(
-                    name=pl['name'],
-                    number=pl.get('number'),
-                    position=pl.get('position'),
-                    nationality=pl.get('nationality', 'Nepal'),
-                    career=pl.get('career', ''),
-                    is_published=False,  # admin must publish verified Rayzrs players only
-                    order=pl.get('order', 99),
-                ))
-        print('Archive players ensured in squad')
+        # No archive player seed — admin adds real squad only
 
-        # Unpublish any players still carrying Jhapa-era notes / unverified archive
-        try:
-            for pl in Player.query.all():
-                career = (pl.career or '') + ' ' + (pl.biography or '')
-                if any(x in career for x in ('C Division', 'Golden Buzzer', 'Jhapa', '2022 inaugural', 'auction signing')):
-                    pl.is_published = False
-            # Force re-check published count logic next time
-        except Exception as e:
-            print('player cleanup:', e)
 
 
 

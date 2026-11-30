@@ -62,7 +62,7 @@
     {% else %}
     <div class="coming-soon">
       <div class="icon">📅</div>
-      <h2>Official fixture information coming soon</h2>
+      <h2>Fixtures will appear here when published</h2>
     </div>
     {% endif %}
   </div>
@@ -70,8 +70,8 @@
 
 <section class="section home-performers-section">
   <div class="container">
-    <h2 class="section-title">LEAGUE TABLE</h2>
-    <p class="section-sub">Nepal Super League</p>
+    <h2 class="section-title">NFL TABLE</h2>
+    <p class="section-sub">Nepal Football League</p>
     {% if standings %}
     <div class="card" style="padding:0;overflow:auto;max-width:900px;margin:0 auto;">
       <table class="admin-table" style="margin:0;font-size:0.9rem;">
@@ -341,21 +341,52 @@
 {% endif %}
 
 {% if membership_plans %}
-<section class="section">
+<section class="section" id="membership">
   <div class="container">
-    <h2 class="section-title">Membership</h2>
-    <p class="section-sub">Join The Yoddhas</p>
-    <div class="grid-4" style="gap:14px;">
+    <h2 class="section-title">MEMBERSHIP</h2>
+    <p class="section-sub">Join The Yoddhas. Support Kathmandu Rayzrs FC with official digital membership.</p>
+    <div class="grid-2" style="gap:28px;align-items:start;margin-bottom:32px;">
+      <div class="card" style="padding:24px;">
+        <h3 style="color:var(--neon);margin-bottom:12px;font-family:var(--font-display);letter-spacing:1px;">WHY JOIN?</h3>
+        <ul style="color:var(--text);line-height:1.9;padding-left:18px;font-size:0.95rem;">
+          <li>Official digital membership card</li>
+          <li>Member-only matchday updates &amp; announcements</li>
+          <li>Priority access to merchandise offers</li>
+          <li>Recognition as part of the Yoddha community</li>
+          <li>Support the capital’s club on and off the pitch</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="color:var(--neon);margin-bottom:12px;font-family:var(--font-display);letter-spacing:1px;">HOW IT WORKS</h3>
+        <ol style="color:var(--text);line-height:1.9;padding-left:18px;font-size:0.95rem;">
+          <li>Choose a plan that fits you</li>
+          <li>Complete registration with your details</li>
+          <li>Pay online (QR) or as instructed</li>
+          <li>Receive your digital membership card</li>
+        </ol>
+        <p class="text-muted" style="margin-top:14px;font-size:0.85rem;">Plans and benefits are managed by the club and can be updated each season.</p>
+      </div>
+    </div>
+    <div class="grid-3">
       {% for p in membership_plans %}
-      <div class="card" style="padding:20px;text-align:center;">
-        <div style="color:var(--neon);font-weight:800;letter-spacing:1px;">{{ p.name|upper }}</div>
-        <div style="color:#fff;font-size:1.4rem;font-weight:700;margin:8px 0;">
-          {% if p.price and p.price|float > 0 %}Rs. {{ "{:,.0f}".format(p.price|float) }}{% else %}FREE{% endif %}
+      <div class="card plan-card" style="padding:22px;text-align:center;">
+        <div class="name" style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:1px;color:var(--text);">{{ p.name|upper }}</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--neon);margin:10px 0;">
+          {% if p.price and p.price > 0 %}Rs. {{ "{:,.0f}".format(p.price) }}{% else %}FREE{% endif %}
         </div>
+        {% if p.benefits %}
+        <p class="text-muted" style="font-size:0.85rem;white-space:pre-line;">{{ p.benefits }}</p>
+        {% endif %}
+        {% if p.free_tickets %}
+        <p style="margin-top:8px;font-size:0.85rem;color:var(--text);"><strong>{{ p.free_tickets }}</strong> complimentary ticket(s)</p>
+        {% endif %}
       </div>
       {% endfor %}
     </div>
-    <div class="text-center mt-3"><a href="{{ url_for('main.membership') }}" class="btn btn-primary">Become a Member</a></div>
+    <div class="text-center mt-3">
+      <a href="{{ url_for('main.membership') }}" class="btn btn-primary">Become a Member</a>
+      <a href="{{ url_for('main.membership') }}" class="btn btn-outline" style="margin-left:8px;">View Full Benefits</a>
+    </div>
   </div>
 </section>
 {% endif %}
@@ -474,7 +505,7 @@
     {% else %}
     <div class="coming-soon" style="padding:40px;">
       <div class="icon">🤝</div>
-      <h2>Partners coming soon</h2>
+      <h2>Partner announcements will appear here</h2>
       <p>Upload Title Sponsor, Principal &amp; Official Partner logos from Admin → Sponsors.</p>
     </div>
     {% endif %}

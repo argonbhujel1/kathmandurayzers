@@ -166,7 +166,7 @@ def player(id):
 
 @main_bp.route('/matches')
 def matches():
-    tab = request.args.get('tab', 'upcoming')
+    tab = request.args.get('tab', 'table')
     year = request.args.get('year', 'all')
     upcoming = Match.query.filter_by(status='upcoming', is_published=True).order_by(Match.match_date.asc()).all()
     results_q = Match.query.filter_by(status='finished', is_published=True)
