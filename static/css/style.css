@@ -2866,3 +2866,21 @@ html, body {
 .text-muted { color: #64748B !important; }
 /* Remove residual blue tints */
 [style*="173B91"], [style*="0, 150, 255"] { }
+
+/* Fans Frame high-res preview */
+.frame-canvas-shell {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  border: 1px solid rgba(229,29,53,0.25);
+}
+.frame-canvas-shell canvas,
+#frameCanvas {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+  background: #0a0a0a;
+}

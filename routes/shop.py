@@ -32,7 +32,10 @@ def cart_totals(items):
 @shop_bp.route('/shop')
 def shop():
     category = request.args.get('category')
-    q = Product.query.filter_by(is_active=True)
+    q = Product.query.filter(
+        Product.is_active == True,
+        Product.name.in_(['Home Jersey Set', 'Away Jersey Set'])
+    )
     if category:
         cat = ProductCategory.query.filter_by(slug=category).first()
         if cat:

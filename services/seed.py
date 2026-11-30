@@ -331,16 +331,27 @@ Together we are stronger. One Club. One Pride.'''),
 
 
 
-        # Keep shop to 4 official jersey sets only
+        # Shop: Home + Away jersey only (deactivate everything else)
         try:
-            allowed = {
-                'Home Jersey Set', 'Away Jersey Set',
-            }
+            allowed = {'Home Jersey Set', 'Away Jersey Set'}
             for p in Product.query.all():
-                if p.name not in allowed:
-                    p.is_active = False
-                else:
-                    p.is_active = True
+                p.is_active = p.name in allowed
+            # Ensure the two kits exist
+            from utils.helpers import slugify as _slug
+            for name, price, desc in [
+                ('Home Jersey Set', 4499, 'Official Kathmandu Rayzrs FC Home Jersey Set. Premium quality match kit.'),
+                ('Away Jersey Set', 4499, 'Official Kathmandu Rayzrs FC Away Jersey Set. Premium quality match kit.'),
+            ]:
+                if not Product.query.filter_by(name=name).first():
+                    cat = ProductCategory.query.filter_by(name='Jerseys').first()
+                    if not cat:
+                        cat = ProductCategory(name='Jerseys', slug='jerseys')
+                        db.session.add(cat)
+                        db.session.flush()
+                    db.session.add(Product(
+                        name=name, slug=_slug(name), price=price, description=desc,
+                        category_id=cat.id, is_active=True, is_featured=True, stock=50
+                    ))
             db.session.flush()
         except Exception as e:
             print('product filter:', e)
