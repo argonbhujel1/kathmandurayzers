@@ -82,38 +82,39 @@ def seed_all(app):
 
         # Matches: no auto-seeded results (NFL double round-robin managed in Admin)
 
-        # Nepal Football League — seed teams ONLY when empty (never re-add after admin delete)
-        nfl_team_names = [
+        # Nepal Football League — exactly 10 teams, alphabetical (replace any old list)
+        nfl_team_names = sorted([
+            'Birgunj All Stars FC',
+            'Butwal Lumbini FC',
+            'Dhangadhi FC',
+            'Dharan Bulls FC',
+            'FC Chitwan',
+            'Jhapa FC',
+            'Karnali Surkhet FC',
             'Kathmandu Rayzrs FC',
             'Lalitpur City FC',
-            'Dhangadhi FC',
-            'FC Chitwan',
             'Pokhara Thunders',
-            'Jhapa FC',
-            'Butwal Lumbini FC',
-            'Dharan Bulls FC',
-            'Birgunj All Stars FC',
-            'Karnali Surkhet FC',
-        ]
+        ])
+        # Force sync once to NFL-10 alphabetical (clears old teams)
         flag = SiteSetting.query.filter_by(key='nfl_teams_seeded').first()
-        if not flag or flag.value != '10':
+        if not flag or flag.value != 'nfl10-alpha':
+            LeagueStanding.query.delete()
+            db.session.flush()
             for pos, team in enumerate(nfl_team_names, start=1):
-                row = LeagueStanding.query.filter_by(team_name=team, season='NFL 2025/26').first()
-                if not row:
-                    db.session.add(LeagueStanding(
-                        team_name=team,
-                        season='NFL 2025/26',
-                        position=pos,
-                        played=0, won=0, drawn=0, lost=0,
-                        goals_for=0, goals_against=0, points=0,
-                        is_home=(team == 'Kathmandu Rayzrs FC'),
-                        is_published=True,
-                    ))
+                db.session.add(LeagueStanding(
+                    team_name=team,
+                    season='NFL 2025/26',
+                    position=pos,
+                    played=0, won=0, drawn=0, lost=0,
+                    goals_for=0, goals_against=0, points=0,
+                    is_home=(team == 'Kathmandu Rayzrs FC'),
+                    is_published=True,
+                ))
             if flag:
-                flag.value = '10'
+                flag.value = 'nfl10-alpha'
             else:
-                db.session.add(SiteSetting(key='nfl_teams_seeded', value='10'))
-            print('NFL table ensured 10 teams (one-time)')
+                db.session.add(SiteSetting(key='nfl_teams_seeded', value='nfl10-alpha'))
+            print('NFL table reset: 10 teams alphabetical')
 
         # Double round-robin fixtures for Rayzrs (home + away vs each opponent)
         # Placeholder dates — admin edits match day/time
