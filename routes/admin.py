@@ -263,7 +263,16 @@ def match_delete(id):
 @admin_bp.route('/products')
 @admin_required
 def products_list():
-    items = Product.query.order_by(Product.name).all()
+    try:
+        items = Product.query.order_by(Product.name).all()
+    except Exception as e:
+        print('products_list query error:', e)
+        from sqlalchemy import text
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        items = Product.query.all()
     return render_template('admin/products_list.html', items=items)
 
 @admin_bp.route('/products/new', methods=['GET', 'POST'])

@@ -14,8 +14,6 @@ def get_setting(key, default=''):
     s = SiteSetting.query.filter_by(key=key).first()
     return s.value if s else default
 
-@main_bp.route('/')
-
 def _auction_state():
     """Return auction dict for templates. Auto-off after end datetime."""
     from datetime import datetime
@@ -54,6 +52,7 @@ def _auction_state():
     }
 
 
+@main_bp.route('/')
 def index():
     next_match = Match.query.filter(
         Match.status == 'upcoming',
@@ -680,22 +679,24 @@ Sitemap: {host}/sitemap.xml
 @main_bp.route('/auction')
 def auction():
     state = _auction_state()
-    bids = []
-    bought = []
-    if state.get('show_bids'):
-        bids = AuctionEntry.query.filter_by(is_published=True, status='bidding').order_by(AuctionEntry.order, AuctionEntry.id).all()
-    if state.get('show_bought'):
-        bought = AuctionEntry.query.filter(
-            AuctionEntry.is_published == True,
-            AuctionEntry.status.in_(['bought', 'lost'])
-        ).order_by(AuctionEntry.order, AuctionEntry.id).all()
-        bought_only = AuctionEntry.query.filter_by(is_published=True, status='bought').order_by(AuctionEntry.order, AuctionEntry.id).all()
-    else:
-        bought_only = []
+    bids, bought_only, all_entries = [], [], []
+    try:
+        if state.get('show_bids'):
+            bids = AuctionEntry.query.filter_by(is_published=True, status='bidding').order_by(AuctionEntry.order, AuctionEntry.id).all()
+        if state.get('show_bought'):
+            bought_only = AuctionEntry.query.filter_by(is_published=True, status='bought').order_by(AuctionEntry.order, AuctionEntry.id).all()
+        all_entries = AuctionEntry.query.filter_by(is_published=True).order_by(AuctionEntry.order, AuctionEntry.id).all()
+    except Exception as e:
+        print('auction entries query:', e)
+        try:
+            from models import db as _db
+            _db.session.rollback()
+        except Exception:
+            pass
     return render_template(
         'auction.html',
         auction=state,
         bids=bids,
         bought=bought_only,
-        all_entries=AuctionEntry.query.filter_by(is_published=True).order_by(AuctionEntry.order, AuctionEntry.id).all(),
+        all_entries=all_entries,
     )
