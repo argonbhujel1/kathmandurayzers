@@ -119,13 +119,13 @@ def seed_all(app):
         # Double round-robin fixtures for Rayzrs (home + away vs each opponent)
         # Placeholder dates — admin edits match day/time
         # Force estimated NFL fixtures once (admin can still edit)
-        flag_fx = SiteSetting.query.filter_by(key='nfl_fixtures_2027').first()
+        flag_fx = SiteSetting.query.filter_by(key='nfl_fixtures_feb13').first()
         if not flag_fx or flag_fx.value != '1':
             Match.query.delete()
             db.session.flush()
             opponents = [t for t in nfl_team_names if t != 'Kathmandu Rayzrs FC']
             # Estimated schedule: Saturdays 15:00 home, Wednesdays 17:45 away alternating
-            start = datetime(2027, 3, 6, 15, 0)  # first estimated home kickoff (2027 season)
+            start = datetime(2027, 2, 13, 15, 0)  # NFL kickoff 13 Feb 2027
             i = 0
             for opp in opponents:
                 home_dt = start + timedelta(days=i * 14)
@@ -157,7 +157,7 @@ def seed_all(app):
             if flag_fx:
                 flag_fx.value = '1'
             else:
-                db.session.add(SiteSetting(key='nfl_fixtures_2027', value='1'))
+                db.session.add(SiteSetting(key='nfl_fixtures_feb13', value='1'))
             print('NFL 2027 estimated fixtures seeded (18 matches)')
 
         # --- Club history (accurate verified facts only) ---
