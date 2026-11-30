@@ -77,10 +77,7 @@ def index():
     mission = ClubInfo.query.filter_by(key='mission').first()
     values = ClubInfo.query.filter_by(key='values').first()
 
-    sponsors = Sponsor.query.filter(
-        Sponsor.is_published == True,
-        Sponsor.category != 'Web & Technology Partner'
-    ).order_by(Sponsor.order, Sponsor.id).all()
+    sponsors = Sponsor.query.filter_by(is_published=True).order_by(Sponsor.order, Sponsor.id).all()
 
     standings = LeagueStanding.query.filter_by(is_published=True).order_by(LeagueStanding.position).limit(10).all()
     if not standings:

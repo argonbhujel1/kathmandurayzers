@@ -119,13 +119,13 @@ def seed_all(app):
         # Double round-robin fixtures for Rayzrs (home + away vs each opponent)
         # Placeholder dates — admin edits match day/time
         # Force estimated NFL fixtures once (admin can still edit)
-        flag_fx = SiteSetting.query.filter_by(key='nfl_fixtures_v2').first()
+        flag_fx = SiteSetting.query.filter_by(key='nfl_fixtures_2027').first()
         if not flag_fx or flag_fx.value != '1':
             Match.query.delete()
             db.session.flush()
             opponents = [t for t in nfl_team_names if t != 'Kathmandu Rayzrs FC']
             # Estimated schedule: Saturdays 15:00 home, Wednesdays 17:45 away alternating
-            start = datetime(2026, 3, 7, 15, 0)  # first estimated home kickoff
+            start = datetime(2027, 3, 6, 15, 0)  # first estimated home kickoff (2027 season)
             i = 0
             for opp in opponents:
                 home_dt = start + timedelta(days=i * 14)
@@ -157,8 +157,8 @@ def seed_all(app):
             if flag_fx:
                 flag_fx.value = '1'
             else:
-                db.session.add(SiteSetting(key='nfl_fixtures_v2', value='1'))
-            print('NFL estimated fixtures seeded (18 matches with date/time)')
+                db.session.add(SiteSetting(key='nfl_fixtures_2027', value='1'))
+            print('NFL 2027 estimated fixtures seeded (18 matches)')
 
         # --- Club history (accurate verified facts only) ---
         # Matches seeded only via admin or future official data. No fabricated results.
@@ -284,15 +284,37 @@ Together we are stronger. One Club. One Pride.'''),
                     is_active=True
                 ))
 
-        # Tech Partner – UUCC only published
-        if not Sponsor.query.filter_by(name='UUCC UNIVERSAL UTILITY & COMPUTING COMPANY').first():
-            db.session.add(Sponsor(
-                name='UUCC UNIVERSAL UTILITY & COMPUTING COMPANY',
-                category='Web & Technology Partner',
-                website='https://uucc.org.np/',
-                is_published=True,
-                order=0
-            ))
+        # Official partners (NSL 2025 + UUCC tech) — force once
+        partners = [
+            ('MAW Group / Yamaha', 'Title Sponsor', '', 1),
+            ('Mahindra & Mahindra', 'Co-Sponsor', '', 2),
+            ('Arghakhanchi Cement', 'Associate Sponsor', '', 3),
+            ('HP Lubricants', 'Associate Sponsor', '', 4),
+            ('SALICO Insurance', 'Insurance Partner', '', 5),
+            ('Fitrite Shoes', 'Footwear Partner', '', 6),
+            ('Eicher Motors', 'Transportation Partner', '', 7),
+            ('Hummel International', 'Kit Partner', '', 8),
+            ('Dusit International', 'Hospitality Partner', '', 9),
+            ('Trexmin Studios', 'Media Partner', '', 10),
+            ('UUCC – UNIVERSAL UTILITY & COMPUTING COMPANY', 'Technology Partner', 'https://uucc.org.np/', 11),
+        ]
+        flag_sp = SiteSetting.query.filter_by(key='sponsors_nsl_partners').first()
+        if not flag_sp or flag_sp.value != '1':
+            Sponsor.query.delete()
+            db.session.flush()
+            for name, cat, web, order in partners:
+                db.session.add(Sponsor(
+                    name=name,
+                    category=cat,
+                    website=web or None,
+                    is_published=True,
+                    order=order,
+                ))
+            if flag_sp:
+                flag_sp.value = '1'
+            else:
+                db.session.add(SiteSetting(key='sponsors_nsl_partners', value='1'))
+            print('Sponsors loaded: 11 official partners')
 
         # Gallery placeholders (no real images, just records)
         if GalleryImage.query.count() == 0:
