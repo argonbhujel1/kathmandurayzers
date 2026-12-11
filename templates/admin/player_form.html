@@ -1,27 +1,47 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}Player | Admin{% endblock %}
 {% block content %}
-<div class="container" style="max-width:640px;padding:40px 20px;">
-<h2 style="color:var(--text);margin-bottom:16px;">{% if item %}Edit Player{% else %}Add Player{% endif %}</h2>
-<form method="POST" enctype="multipart/form-data" class="card" style="padding:24px;">
-<div class="form-group"><label>Name</label><input name="name" class="form-control" value="{{ item.name if item else '' }}"></div>
-<div class="form-group"><label>Number</label><input type="number" name="number" class="form-control" value="{{ item.number if item else '' }}"></div>
-<div class="form-group"><label>Role / Position</label>
-<select name="position" class="form-control">
-{% set roles = ['Goalkeeper (GK)', 'Centre Back (CB)', 'Full Back (FB)', 'Wing Back (WB)', 'Defensive Midfielder (DM)', 'Central Midfielder (CM)', 'Attacking Midfielder (AM)', 'Winger (WG)', 'Forward (FW)', 'Striker (ST)', 'Captain', 'Vice Captain', 'Coach', 'Assistant Coach', 'Team Manager'] %}
-{% for r in roles %}
-<option value="{{ r }}" {% if item and item.position == r %}selected{% endif %}>{{ r }}</option>
-{% endfor %}
-</select>
-</div>
-<div class="form-group"><label>Nationality</label><input name="nationality" class="form-control" value="{{ item.nationality if item else 'Nepal' }}"></div>
-<div class="form-group"><label>Display Order</label><input type="number" name="order" class="form-control" value="{{ item.order if item else 0 }}"></div>
-<div class="form-group"><label><input type="checkbox" name="is_published" {% if not item or item.is_published %}checked{% endif %}> Published (show on site)</label></div>
-<div class="form-group"><label>Photo — file</label><input type="file" name="photo" class="form-control" accept="image/*"></div>
-<div class="form-group"><label>OR paste photo URL</label><input type="url" name="photo_url" class="form-control" placeholder="https://..."></div>
-{% if item and item.photo %}<p><img src="{{ item.photo|media_url }}" style="height:80px;border-radius:8px;"></p>{% endif %}
-<button class="btn btn-primary">Save</button>
-<a href="{{ url_for('admin.players_list') }}" class="btn btn-outline">Back</a>
-</form>
+<div class="container" style="max-width:760px;padding:40px 20px;">
+  <h2 style="color:var(--text);margin-bottom:16px;">{% if item %}Edit Player{% else %}Add Player{% endif %}</h2>
+  <form method="POST" enctype="multipart/form-data" class="card" style="padding:24px;">
+    <h3 style="margin:0 0 16px;">Player Information</h3>
+    <div class="form-group"><label>Full Name</label><input name="name" class="form-control" value="{{ item.name if item else '' }}" required></div>
+    <div class="form-group"><label>Jersey Number</label><input type="number" name="number" class="form-control" value="{{ item.number if item and item.number is not none else '' }}"></div>
+    <div class="form-group">
+      <label>Role / Position</label>
+      {% set roles = ['Goalkeeper (GK)', 'Centre Back (CB)', 'Full Back (FB)', 'Wing Back (WB)', 'Defensive Midfielder (DM)', 'Central Midfielder (CM)', 'Attacking Midfielder (AM)', 'Winger (WG)', 'Forward (FW)', 'Striker (ST)', 'Captain', 'Vice Captain', 'Coach', 'Assistant Coach', 'Team Manager'] %}
+      <select name="position" class="form-control">
+        {% for r in roles %}<option value="{{ r }}" {% if item and item.position == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group"><label>Nationality</label><input name="nationality" class="form-control" value="{{ item.nationality if item else 'Nepal' }}"></div>
+    <div class="form-group"><label>Date of Birth</label><input type="date" name="date_of_birth" class="form-control" value="{{ item.date_of_birth.strftime('%Y-%m-%d') if item and item.date_of_birth else '' }}"></div>
+    <div class="form-group"><label>Height (e.g. 5 ft 8 in / 173 cm)</label><input name="height" class="form-control" value="{{ item.height if item else '' }}" placeholder="e.g. 173 cm"></div>
+    <div class="form-group">
+      <label>Preferred Foot</label>
+      <select name="preferred_foot" class="form-control">
+        <option value="">Not specified</option>
+        {% for foot in ['Right', 'Left', 'Both'] %}<option value="{{ foot }}" {% if item and item.preferred_foot == foot %}selected{% endif %}>{{ foot }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <hr style="margin:24px 0;border-color:var(--border, #ddd);">
+    <h3 style="margin:0 0 16px;">Player Statistics</h3>
+    <p style="font-size:13px;opacity:.7;margin-top:-8px;">Enter or update the player's official statistics. Use 0 when the player has no recorded stats.</p>
+    <div class="form-group"><label>Appearances</label><input type="number" min="0" name="appearances" class="form-control" value="{{ item.appearances if item and item.appearances is not none else 0 }}"></div>
+    <div class="form-group"><label>Goals</label><input type="number" min="0" name="goals" class="form-control" value="{{ item.goals if item and item.goals is not none else 0 }}"></div>
+    <div class="form-group"><label>Assists</label><input type="number" min="0" name="assists" class="form-control" value="{{ item.assists if item and item.assists is not none else 0 }}"></div>
+    <div class="form-group"><label>Career / Player Bio</label><textarea name="career" class="form-control" rows="4" placeholder="Player background, previous clubs, achievements...">{{ item.career if item else '' }}</textarea></div>
+
+    <hr style="margin:24px 0;border-color:var(--border, #ddd);">
+    <h3 style="margin:0 0 16px;">Photo & Publishing</h3>
+    <div class="form-group"><label>Player Photo — upload file</label><input type="file" name="photo" class="form-control" accept="image/*"></div>
+    <div class="form-group"><label>OR paste photo URL</label><input type="url" name="photo_url" class="form-control" placeholder="https://..."></div>
+    {% if item and item.photo %}<p><img src="{{ item.photo|media_url }}" alt="{{ item.name }}" style="height:100px;border-radius:8px;object-fit:cover;"></p>{% endif %}
+    <div class="form-group"><label>Display Order</label><input type="number" name="order" class="form-control" value="{{ item.order if item else 0 }}"></div>
+    <div class="form-group"><label><input type="checkbox" name="is_published" {% if not item or item.is_published %}checked{% endif %}> Published (show on website)</label></div>
+    <button class="btn btn-primary">Save Player</button>
+    <a href="{{ url_for('admin.players_list') }}" class="btn btn-outline">Back</a>
+  </form>
 </div>
 {% endblock %}
