@@ -149,6 +149,11 @@ def dashboard():
                 mem_rev += float(m.plan.price)
     except Exception as e:
         print('mem revenue:', e)
+    revenue_zero_mode = SiteSetting.query.filter_by(key='revenue_display_zero').first()
+    revenue_zero_mode = bool(revenue_zero_mode and revenue_zero_mode.value == '1')
+    if revenue_zero_mode:
+        shop_rev = 0
+        mem_rev = 0
     stats = {
         'orders': Order.query.filter(db.func.lower(Order.status) != 'cancelled').count(),
         'orders_cancelled': Order.query.filter(db.func.lower(Order.status) == 'cancelled').count(),
@@ -163,7 +168,22 @@ def dashboard():
         'players': Player.query.count(),
     }
     recent_orders = Order.query.order_by(Order.created_at.desc()).limit(5).all()
-    return render_template('admin/dashboard.html', stats=stats, recent_orders=recent_orders)
+    return render_template('admin/dashboard.html', stats=stats, recent_orders=recent_orders, revenue_zero_mode=revenue_zero_mode)
+
+@admin_bp.route('/revenue-display', methods=['POST'])
+@admin_required
+def revenue_display_toggle():
+    """Set dashboard revenue figures to zero without deleting financial records."""
+    mode = (request.form.get('mode') or '').strip()
+    setting = SiteSetting.query.filter_by(key='revenue_display_zero').first()
+    if not setting:
+        setting = SiteSetting(key='revenue_display_zero', value='0')
+        db.session.add(setting)
+    setting.value = '1' if mode == 'zero' else '0'
+    db.session.commit()
+    flash('Dashboard revenue display set to Rs. 0. Existing orders and payments are unchanged.' if mode == 'zero' else 'Actual revenue figures restored.', 'success')
+    return redirect(url_for('admin.dashboard'))
+
 
 # ---------- News CRUD ----------
 @admin_bp.route('/news')
