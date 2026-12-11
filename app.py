@@ -3,7 +3,7 @@ from flask import Flask, send_from_directory, session
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from config import Config
-from models import db, User, CartItem, SiteSetting
+from models import db, User, CartItem, SiteSetting, Player
 from routes import main_bp, shop_bp, admin_bp
 from services.seed import seed_all
 
@@ -181,7 +181,12 @@ def create_app():
                 return s.value if s else default
             except Exception:
                 return default
+        try:
+            marquee_player = Player.query.filter(Player.name.ilike('Mani Kumar Lama')).first()
+        except Exception:
+            marquee_player = None
         return {
+            'marquee_player': marquee_player,
             'cart_count': get_cart_count(),
             'site_title': get_setting('site_title', 'Kathmandu Rayzrs FC | Official Football Club'),
             'tagline': get_setting('site_tagline', 'YOUR CITY. YOUR PRIDE.'),
@@ -310,7 +315,19 @@ def create_app():
         try:
             if app.config.get('SEED_ON_START', True):
                 seed_all(app)
+            # Keep the announced marquee player in the published squad.
+            existing_marquee = Player.query.filter(Player.name.ilike('Mani Kumar Lama')).first()
+            if not existing_marquee:
+                db.session.add(Player(
+                    name='Mani Kumar Lama',
+                    position='Marquee Player',
+                    nationality='Nepal',
+                    is_published=True,
+                    order=0,
+                ))
+                db.session.commit()
         except Exception as e:
+            db.session.rollback()
             print('seed warning:', e)
 
     return app
