@@ -103,7 +103,11 @@
         <span class="rayzrs-marquee-player">{{ marquee_player.name if marquee_player else "Mani Kumar Lama" }}</span>
         <div class="rayzrs-marquee-tag">Our Marquee Player</div>
         <p class="rayzrs-marquee-copy">Kathmandu Rayzrs FC is proud to announce Mani Kumar Lama as the club’s marquee player. Join us in welcoming him to the Yoddhas family as we look ahead to the Nepal Football League.</p>
-        <a class="rayzrs-marquee-close" href="{{ url_for("main.player", id=marquee_player.id) }}">View Player Profile</a>
+        {% if marquee_player %}
+        <a class="rayzrs-marquee-close" href="{{ url_for('main.player', id=marquee_player.id) }}">View Player Profile</a>
+        {% else %}
+        <button class="rayzrs-marquee-close" type="button" data-close-marquee>Welcome</button>
+        {% endif %}
       </div>
     </section>
   </div>
