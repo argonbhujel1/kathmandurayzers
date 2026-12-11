@@ -407,6 +407,21 @@ def players_fetch_photos():
         flash('Photo fetch failed: %s' % e, 'error')
     return redirect(url_for('admin.players_list'))
 
+@admin_bp.route('/players/<int:id>/delete', methods=['POST'])
+@admin_required
+def player_delete(id):
+    item = Player.query.get_or_404(id)
+    try:
+        name = item.name or 'Player'
+        db.session.delete(item)
+        db.session.commit()
+        flash('%s deleted from squad.' % name, 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Could not delete player: %s' % e, 'error')
+    return redirect(url_for('admin.players_list'))
+
+
 @admin_bp.route('/players/new', methods=['GET', 'POST'])
 @admin_bp.route('/players/<int:id>/edit', methods=['GET', 'POST'])
 @admin_required
