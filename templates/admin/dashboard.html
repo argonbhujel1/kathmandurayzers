@@ -38,6 +38,15 @@
       <div class="stat-card"><div class="num">{{ stats.messages }}</div><div class="lbl">Unread Msgs</div></div>
     </div>
     <p class="text-muted" style="font-size:0.85rem;margin-bottom:16px;">Shop revenue excludes <strong>Cancelled</strong> orders. Membership revenue counts members with payment status paid/verified.</p>
+    <form method="POST" action="{{ url_for('admin.revenue_display_toggle') }}" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 24px;padding:14px 16px;border:1px solid rgba(255,255,255,.12);border-radius:10px;">
+      {% if revenue_zero_mode %}
+        <span style="color:#f0c66e;font-size:.9rem;">Revenue display is set to Rs. 0. Records are safe.</span>
+        <button type="submit" name="mode" value="actual" class="btn btn-primary">Show Actual Revenue</button>
+      {% else %}
+        <span style="color:#cbd5e1;font-size:.9rem;">Need to show revenue as zero?</span>
+        <button type="submit" name="mode" value="zero" class="btn btn-outline" onclick="return confirm('Set all dashboard revenue figures to Rs. 0? Orders and payment records will not be deleted.');">Set Revenue to Rs. 0</button>
+      {% endif %}
+    </form>
     <h3 style="color:#fff;margin-bottom:12px;">Recent Orders</h3>
     <table class="admin-table">
       <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
