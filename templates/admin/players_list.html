@@ -49,6 +49,9 @@
           <td>{{ 'Yes' if item.is_published else 'No' }}</td>
           <td class="admin-actions">
             <a href="{{ url_for('admin.player_edit', id=item.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('admin.player_delete', id=item.id) }}" style="display:inline;" onsubmit="return confirm('Delete this player from the squad? This cannot be undone.');">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color:#dc2626;border-color:#dc2626;">Delete</button>
+            </form>
           </td>
         </tr>
         {% else %}<tr><td colspan="6">No players. Add official data only.</td></tr>{% endfor %}
