@@ -94,11 +94,16 @@
       <button class="rayzrs-marquee-x" type="button" data-close-marquee aria-label="Close announcement">×</button>
       <div class="rayzrs-marquee-content">
         <div class="rayzrs-marquee-kicker">Official Club Announcement</div>
+        {% if marquee_player and marquee_player.photo %}
+        <div class="rayzrs-marquee-photo-wrap">
+          <img class="rayzrs-marquee-photo" src="{{ marquee_player.photo|media_url }}" alt="{{ marquee_player.name }}" loading="eager">
+        </div>
+        {% endif %}
         <h2 class="rayzrs-marquee-title" id="rayzrsMarqueeTitle">A New Force Joins The Yoddhas</h2>
-        <span class="rayzrs-marquee-player">Mani Kumar Lama</span>
+        <span class="rayzrs-marquee-player">{{ marquee_player.name if marquee_player else "Mani Kumar Lama" }}</span>
         <div class="rayzrs-marquee-tag">Our Marquee Player</div>
         <p class="rayzrs-marquee-copy">Kathmandu Rayzrs FC is proud to announce Mani Kumar Lama as the club’s marquee player. Join us in welcoming him to the Yoddhas family as we look ahead to the Nepal Football League.</p>
-        <button class="rayzrs-marquee-close" type="button" data-close-marquee>Let's Go Rayzrs</button>
+        <a class="rayzrs-marquee-close" href="{{ url_for('main.player', id=marquee_player.id) }}">View Player Profile</a>'s Go Rayzrs</button>
       </div>
     </section>
   </div>
