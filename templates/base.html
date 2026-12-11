@@ -12,6 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ request.url }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/marquee-notice.css') }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
@@ -85,6 +86,22 @@
       </div>
     </div>
   </nav>
+
+  <!-- Marquee player announcement popup -->
+  <div class="rayzrs-marquee-overlay" id="rayzrsMarqueeNotice" aria-hidden="true">
+    <section class="rayzrs-marquee-modal" role="dialog" aria-modal="true" aria-labelledby="rayzrsMarqueeTitle">
+      <div class="rayzrs-marquee-top"></div>
+      <button class="rayzrs-marquee-x" type="button" data-close-marquee aria-label="Close announcement">×</button>
+      <div class="rayzrs-marquee-content">
+        <div class="rayzrs-marquee-kicker">Official Club Announcement</div>
+        <h2 class="rayzrs-marquee-title" id="rayzrsMarqueeTitle">A New Force Joins The Yoddhas</h2>
+        <span class="rayzrs-marquee-player">Mani Kumar Lama</span>
+        <div class="rayzrs-marquee-tag">Our Marquee Player</div>
+        <p class="rayzrs-marquee-copy">Kathmandu Rayzrs FC is proud to announce Mani Kumar Lama as the club’s marquee player. Join us in welcoming him to the Yoddhas family as we look ahead to the Nepal Football League.</p>
+        <button class="rayzrs-marquee-close" type="button" data-close-marquee>Let's Go Rayzrs</button>
+      </div>
+    </section>
+  </div>
 
   <!-- Flash Messages -->
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -206,6 +223,7 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/marquee-notice.js') }}"></script>
   {% block extra_js %}{% endblock %}
 <script>
 (function(){
